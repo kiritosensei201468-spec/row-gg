@@ -212,6 +212,7 @@ async function catalog(base="/products",items=products,title="Explore products."
  currentCatalogBase=base;
  app.innerHTML=`<section class="catalog reveal"><div class="eyebrow">The collection</div><h1>${title}</h1><p>${description}</p><div class="tools"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Search products…" autocomplete="off"></label>${dropdown("sort","Default sorting",[{value:"default",label:"Default sorting"},{value:"high",label:"Highest rated"},{value:"low",label:"Lowest rated"}],"sort-dropdown")}</div><div class="result-count" id="result-count">${items.length} applications</div></section><section class="grid" id="grid"><div class="loading-line">Loading collection…</div></section>`;
  await loadRatings();
+ wireDropdowns();
  const search=document.querySelector("#search"),sort=document.querySelector("#sort"),grid=document.querySelector("#grid"),count=document.querySelector("#result-count");
  const update=()=>{
   const q=search.value.trim().toLowerCase();
