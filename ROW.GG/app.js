@@ -177,9 +177,40 @@ async function loadRatings(){
  (data||[]).forEach(r=>{(grouped[r.app_slug]??=[]).push(Number(r.rating)||0)});
  Object.entries(grouped).forEach(([slug,vals])=>productRatings[slug]={avg:vals.reduce((a,b)=>a+b,0)/vals.length,count:vals.length});
 }
+function dropdown(id,currentLabel,options,extraClass=""){
+ return `<div class="pill-dropdown ${extraClass}" data-dropdown>
+  <input type="hidden" id="${id}" value="${options[0].value}">
+  <button class="dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-value">${esc(currentLabel)}</span><span class="dropdown-chevron" aria-hidden="true">⌄</span></button>
+  <div class="dropdown-menu" role="listbox" hidden>${options.map(option=>`<button type="button" class="dropdown-option" role="option" aria-selected="${option.value===options[0].value}" data-dropdown-value="${esc(option.value)}">${esc(option.label)}</button>`).join("")}</div>
+ </div>`;
+}
+function wireDropdowns(){
+ document.querySelectorAll("[data-dropdown]").forEach(root=>{
+  const trigger=root.querySelector(".dropdown-trigger"),menu=root.querySelector(".dropdown-menu"),value=root.querySelector('input[type="hidden"]');
+  trigger.onclick=event=>{
+   event.stopPropagation();
+   document.querySelectorAll("[data-dropdown] .dropdown-menu").forEach(other=>{if(other!==menu){other.hidden=true;other.parentElement.querySelector(".dropdown-trigger").setAttribute("aria-expanded","false")}});
+   menu.hidden=!menu.hidden;trigger.setAttribute("aria-expanded",String(!menu.hidden));
+  };
+  root.querySelectorAll("[data-dropdown-value]").forEach(option=>{
+   option.onclick=()=>{
+    value.value=option.dataset.dropdownValue;
+    trigger.querySelector(".dropdown-value").textContent=option.textContent;
+    root.querySelectorAll("[data-dropdown-value]").forEach(item=>item.setAttribute("aria-selected",String(item===option)));
+    menu.hidden=true;trigger.setAttribute("aria-expanded","false");
+    value.dispatchEvent(new Event("change",{bubbles:true}));
+   };
+  });
+ });
+}
+document.addEventListener("click",()=>{
+ document.querySelectorAll("[data-dropdown] .dropdown-menu").forEach(menu=>{
+  menu.hidden=true;menu.parentElement.querySelector(".dropdown-trigger").setAttribute("aria-expanded","false");
+ });
+});
 async function catalog(base="/products",items=products,title="Explore products.",description="Search the ROW.GG application collection or sort by community rating."){
  currentCatalogBase=base;
- app.innerHTML=`<section class="catalog reveal"><div class="eyebrow">The collection</div><h1>${title}</h1><p>${description}</p><div class="tools"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Search products…" autocomplete="off"></label><select id="sort"><option value="default">Default sorting</option><option value="high">Highest rated</option><option value="low">Lowest rated</option></select></div><div class="result-count" id="result-count">${items.length} applications</div></section><section class="grid" id="grid"><div class="loading-line">Loading collection…</div></section>`;
+ app.innerHTML=`<section class="catalog reveal"><div class="eyebrow">The collection</div><h1>${title}</h1><p>${description}</p><div class="tools"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Search products…" autocomplete="off"></label>${dropdown("sort","Default sorting",[{value:"default",label:"Default sorting"},{value:"high",label:"Highest rated"},{value:"low",label:"Lowest rated"}],"sort-dropdown")}</div><div class="result-count" id="result-count">${items.length} applications</div></section><section class="grid" id="grid"><div class="loading-line">Loading collection…</div></section>`;
  await loadRatings();
  const search=document.querySelector("#search"),sort=document.querySelector("#sort"),grid=document.querySelector("#grid"),count=document.querySelector("#result-count");
  const update=()=>{
@@ -213,8 +244,8 @@ async function detail(slug,base="/products",items=products){
   <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.image)}" alt="${esc(p.name)} logo" onerror="this.hidden=true"></div>
   <div class="detail-glow"></div>
 </div><div class="detail-info reveal"><div class="eyebrow">ROW.GG / ${slug.toUpperCase()}</div><h1>${p.name}</h1><div class="detail-rating">★ ${avg} <span>(${reviews.length} reviews)</span></div><p>${p.desc}</p><div class="product-facts"><span><i></i> Available</span><span>Version 1.0.0</span></div><h2>Official website</h2><p>Continue to the publisher's official website for product information and downloads.</p>${downloadAction}</div>
- <section class="reviews reveal"><div class="reviews-heading"><div><div class="eyebrow">Community feedback</div><h2>Ratings & reviews</h2></div><span class="review-total">${reviews.length} reviews</span></div><form class="reviewform" id="reviewform"><select id="rating" aria-label="Rating"><option value="5">★★★★★ 5 stars</option><option value="4">★★★★☆ 4 stars</option><option value="3">★★★☆☆ 3 stars</option><option value="2">★★☆☆☆ 2 stars</option><option value="1">★☆☆☆☆ 1 star</option></select><textarea id="reviewtext" maxlength="2000" rows="2" placeholder="Share your experience…"></textarea><button class="btn">Post review ↗</button></form><div class="review-list">${reviews.map(r=>`<div class="review"><div class="review-top"><b>★ ${Number(r.rating)||0}/5</b><span>${esc(names[r.user_id]||"ROW.GG member")}</span></div><p>${esc(r.review_text||"No comment")}</p></div>`).join("")||'<p class="muted">No reviews yet. Be the first to share your experience.</p>'}</div></section></section>`;
- document.querySelector("#reviewform").onsubmit=async e=>{
+ <section class="reviews reveal"><div class="reviews-heading"><div><div class="eyebrow">Community feedback</div><h2>Ratings & reviews</h2></div><span class="review-total">${reviews.length} reviews</span></div><form class="reviewform" id="reviewform">${dropdown("rating","★★★★★ 5 stars",[{value:"5",label:"★★★★★ 5 stars"},{value:"4",label:"★★★★☆ 4 stars"},{value:"3",label:"★★★☆☆ 3 stars"},{value:"2",label:"★★☆☆☆ 2 stars"},{value:"1",label:"★☆☆☆☆ 1 star"}],"rating-dropdown")}<textarea id="reviewtext" maxlength="2000" rows="2" placeholder="Share your experience…"></textarea><button class="btn">Post review ↗</button></form><div class="review-list">${reviews.map(r=>`<div class="review"><div class="review-top"><b>★ ${Number(r.rating)||0}/5</b><span>${esc(names[r.user_id]||"ROW.GG member")}</span></div><p>${esc(r.review_text||"No comment")}</p></div>`).join("")||'<p class="muted">No reviews yet. Be the first to share your experience.</p>'}</div></section></section>`;
+ wireDropdowns();\n document.querySelector("#reviewform").onsubmit=async e=>{
   e.preventDefault();if(!user){toast("Log in to post a review.");go("/log-in");return}if(!sb){toast("Supabase is not configured.");return}
   const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="Saving…";
   const {error}=await sb.from("app_reviews").upsert({user_id:user.id,app_slug:slug,rating:+document.querySelector("#rating").value,review_text:document.querySelector("#reviewtext").value.trim()},{onConflict:"user_id,app_slug"});
