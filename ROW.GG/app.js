@@ -433,8 +433,12 @@ function showRobloxConnectModal(){
   const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username}});
   if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";button.disabled=false;button.textContent="Continue";return}
   overlay.querySelector(".roblox-connect-dialog").innerHTML=`<button type="button" class="roblox-connect-close" aria-label="Close">×</button>
-   <div class="eyebrow">ONE-TIME PROFILE CHECK</div><h2 id="roblox-connect-title">Verify it's you.</h2>
-   <p>Open your Roblox profile for <strong>@${esc(data.username)}</strong>, edit the About/description field, and paste this exact code:</p>
+   <div class="roblox-verify-profile">
+    <img class="roblox-verify-avatar" src="${esc(data.avatar_url||"")}" alt="${esc(data.username)} Roblox profile picture" ${data.avatar_url?"":"hidden"}>
+    <div class="eyebrow">ONE-TIME PROFILE CHECK</div>
+    <h2 id="roblox-connect-title">Verify it's you.</h2>
+    <p>Open your Roblox profile for <strong>@${esc(data.username)}</strong>, edit the About/description field, and paste this exact code:</p>
+   </div>
    <div class="roblox-verification-code" id="roblox-verification-code">${esc(data.verification_code)}</div>
    <button type="button" class="roblox-copy-code" id="roblox-copy-code">Copy code</button>
    <ol class="roblox-connect-steps"><li>Open your Roblox profile in a new tab.</li><li>Edit your profile description and add the code above.</li><li>Save your profile, return here, then press Verify.</li></ol>
@@ -451,7 +455,14 @@ function showRobloxConnectModal(){
    const verifyButton=overlay.querySelector("#roblox-verify-now"),verifyMessage=overlay.querySelector("#roblox-verify-message");
    verifyButton.disabled=true;verifyButton.textContent="Checking Roblox profile…";verifyMessage.textContent="";
    const result=await sb.functions.invoke("roblox-profile-verify",{body:{action:"verify",challenge_id:data.challenge_id}});
-   if(result.error||!result.data?.success){verifyMessage.textContent=result.data?.error||result.error?.message||"Verification failed. Check your profile description and try again.";verifyButton.disabled=false;verifyButton.textContent="I've updated my description — Verify";return}
+   if(result.error||!result.data?.success){
+    let friendlyError=result.data?.error||"";
+    if(!friendlyError&&result.error?.context){
+     try{const response=result.error.context.clone?result.error.context.clone():result.error.context;const payload=await response.json();friendlyError=payload?.error||payload?.message||"";}catch{}
+    }
+    verifyMessage.textContent=friendlyError||"We couldn't verify your Roblox profile right now. Make sure the code is saved in your About section, then try again.";
+    verifyButton.disabled=false;verifyButton.textContent="I've updated my description — Verify";return
+   }
    close();await loadProfile();navRender();toast("Roblox account verified and connected!");settingsPage();
   };
  };
