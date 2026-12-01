@@ -198,6 +198,10 @@ async function detail(slug,base="/products",items=products){
  if(sb){const r=await sb.from("app_reviews").select("*").eq("app_slug",slug).order("created_at",{ascending:false}).limit(50);reviews=r.data||[]}
  const names=await getNames(reviews.map(r=>r.user_id));
  const avg=reviews.length?(reviews.reduce((a,r)=>a+(Number(r.rating)||0),0)/reviews.length).toFixed(1):"—";
+ const robloxLinked=Boolean(profile?.roblox_user_id&&profile?.roblox_username);
+ const downloadAction=robloxLinked
+  ? `${downloadAction}`
+  : `<div class="download-locked"><b>🔒 Download locked</b><p>Link your Roblox account to unlock application downloads.</p><a class="btn ghost" href="/account/settings">Link Roblox account</a></div>`;
  app.innerHTML=`<section class="detail"><div class="detailart reveal">
   <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.image)}" alt="${esc(p.name)} logo" onerror="this.hidden=true"></div>
   <div class="detail-glow"></div>
@@ -414,7 +418,7 @@ function settingsPage(){
  <div class="settings-row"><div><b>Password</b><span>••••••••</span></div><button class="settings-edit" id="edit-password">Change</button></div>
  </div>
  <div class="settings-card"><div class="settings-section-title">Connected accounts</div>
- <div class="settings-row"><div><b>Roblox account</b><span id="roblox-account-status">${esc(robloxName)}</span></div><button class="settings-edit" id="edit-roblox">Edit</button></div>
+ <div class="settings-row roblox-settings-row"><div class="roblox-setting-info"><span class="roblox-mark">${profile?.roblox_avatar_url?`<img src="${esc(profile.roblox_avatar_url)}" alt="Roblox profile picture">`:"R"}</span><div><b>Roblox account</b><span id="roblox-account-status">${linked?`@${esc(robloxName)}`:"Not linked"}</span><small>${linked?"Your Roblox profile is connected to ROW.GG.":"Connect Roblox to unlock application downloads."}</small></div></div><button class="settings-edit" id="edit-roblox">${linked?"Manage":"Link account"}</button></div>
  <p class="settings-help">Linking will verify ownership through Roblox sign-in. ROW.GG will never ask for your Roblox password.</p>
  </div>
  <div class="settings-card"><div class="settings-section-title">Preferences</div>
