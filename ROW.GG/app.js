@@ -412,13 +412,13 @@ function showRobloxConnectModal(){
  if(!sb||!user){toast("Please log in first.");return}
  const overlay=document.createElement("div");
  overlay.className="roblox-connect-overlay";
- overlay.innerHTML=\`<section class="roblox-connect-dialog" role="dialog" aria-modal="true" aria-labelledby="roblox-connect-title">
+ overlay.innerHTML=`<section class="roblox-connect-dialog" role="dialog" aria-modal="true" aria-labelledby="roblox-connect-title">
   <button type="button" class="roblox-connect-close" aria-label="Close">×</button>
   <div class="eyebrow">ROW.GG / CONNECT ACCOUNT</div><h2 id="roblox-connect-title">Connect Roblox.</h2>
   <p>Enter your Roblox username. We'll give you a temporary code to place in your Roblox profile description.</p>
   <form id="roblox-username-form"><label for="roblox-username-input">ROBLOX USERNAME</label><input id="roblox-username-input" name="username" maxlength="20" autocomplete="off" placeholder="Your Roblox username" required><button class="btn auth-submit" type="submit">Continue</button><div class="roblox-connect-message" aria-live="polite"></div></form>
   <small>Never enter your Roblox password or share account cookies.</small>
- </section>\`;
+ </section>`;
  document.body.appendChild(overlay);
  const close=()=>overlay.remove();
  overlay.querySelector(".roblox-connect-close").onclick=close;
@@ -432,16 +432,16 @@ function showRobloxConnectModal(){
   button.disabled=true;button.textContent="Looking up account…";message.textContent="";
   const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username}});
   if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";button.disabled=false;button.textContent="Continue";return}
-  overlay.querySelector(".roblox-connect-dialog").innerHTML=\`<button type="button" class="roblox-connect-close" aria-label="Close">×</button>
+  overlay.querySelector(".roblox-connect-dialog").innerHTML=`<button type="button" class="roblox-connect-close" aria-label="Close">×</button>
    <div class="eyebrow">ONE-TIME PROFILE CHECK</div><h2 id="roblox-connect-title">Verify it's you.</h2>
-   <p>Open your Roblox profile for <strong>@\${esc(data.username)}</strong>, edit the About/description field, and paste this exact code:</p>
-   <div class="roblox-verification-code" id="roblox-verification-code">\${esc(data.verification_code)}</div>
+   <p>Open your Roblox profile for <strong>@${esc(data.username)}</strong>, edit the About/description field, and paste this exact code:</p>
+   <div class="roblox-verification-code" id="roblox-verification-code">${esc(data.verification_code)}</div>
    <button type="button" class="roblox-copy-code" id="roblox-copy-code">Copy code</button>
    <ol class="roblox-connect-steps"><li>Open your Roblox profile in a new tab.</li><li>Edit your profile description and add the code above.</li><li>Save your profile, return here, then press Verify.</li></ol>
-   <a class="roblox-profile-link" href="\${esc(data.profile_url)}" target="_blank" rel="noopener noreferrer">Open Roblox profile ↗</a>
+   <a class="roblox-profile-link" href="${esc(data.profile_url)}" target="_blank" rel="noopener noreferrer">Open Roblox profile ↗</a>
    <p class="roblox-expiry">This code expires in 10 minutes. You can remove it from your description after verification.</p>
    <button class="btn auth-submit" id="roblox-verify-now" type="button">I've updated my description — Verify</button>
-   <div class="roblox-connect-message" id="roblox-verify-message" aria-live="polite"></div>\`;
+   <div class="roblox-connect-message" id="roblox-verify-message" aria-live="polite"></div>`;
   overlay.querySelector(".roblox-connect-close").onclick=close;
   overlay.querySelector("#roblox-copy-code").onclick=async()=>{
    try{await navigator.clipboard.writeText(data.verification_code);overlay.querySelector("#roblox-copy-code").textContent="Copied!"}
@@ -460,20 +460,20 @@ function settingsPage(){
  if(!user){app.innerHTML='<section class="settings-shell"><div class="settings-card"><h1>Sign in required</h1><p>Log in to manage your ROW.GG account settings.</p><a class="btn" href="/log-in">Log in</a></div></section>';return}
  const robloxName=profile?.roblox_username||"Not linked";
  const linked=!!(profile?.roblox_user_id&&profile?.roblox_username);
- app.innerHTML=\`<section class="settings-shell"><div class="settings-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Account <span class="gradient">settings.</span></h1><p>Manage your ROW.GG profile and account security.</p></div>
+ app.innerHTML=`<section class="settings-shell"><div class="settings-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Account <span class="gradient">settings.</span></h1><p>Manage your ROW.GG profile and account security.</p></div>
  <div class="settings-card"><div class="settings-section-title">Profile</div>
- <div class="settings-row"><div><b>Username</b><span id="settings-current-name">\${esc(displayName())}</span></div><button class="settings-edit" id="edit-username">Edit</button></div>
- <div class="settings-row"><div><b>Email</b><span>\${esc(user.email||"Not available")}</span></div><span class="settings-status">Account email</span></div>
+ <div class="settings-row"><div><b>Username</b><span id="settings-current-name">${esc(displayName())}</span></div><button class="settings-edit" id="edit-username">Edit</button></div>
+ <div class="settings-row"><div><b>Email</b><span>${esc(user.email||"Not available")}</span></div><span class="settings-status">Account email</span></div>
  <div class="settings-row"><div><b>Password</b><span>••••••••</span></div><button class="settings-edit" id="edit-password">Change</button></div></div>
  <div class="settings-card"><div class="settings-section-title">Connected accounts</div>
- <div class="settings-row roblox-settings-row"><div class="roblox-setting-info"><span class="roblox-mark">\${profile?.roblox_avatar_url?\`<img src="\${esc(profile.roblox_avatar_url)}" alt="Roblox profile picture">\`:"R"}</span><div><b>Roblox account</b><span id="roblox-account-status">\${linked?\`@\${esc(robloxName)}\`:"Not linked"}</span><small>\${linked?"Your Roblox profile is verified and connected.":"Connect Roblox to verify ownership using a temporary profile-description code."}</small></div></div><button class="settings-edit" id="edit-roblox">\${linked?"Disconnect":"Connect"}</button></div>
+ <div class="settings-row roblox-settings-row"><div class="roblox-setting-info"><span class="roblox-mark">${profile?.roblox_avatar_url?`<img src="${esc(profile.roblox_avatar_url)}" alt="Roblox profile picture">`:"R"}</span><div><b>Roblox account</b><span id="roblox-account-status">${linked?`@${esc(robloxName)}`:"Not linked"}</span><small>${linked?"Your Roblox profile is verified and connected.":"Connect Roblox to verify ownership using a temporary profile-description code."}</small></div></div><button class="settings-edit" id="edit-roblox">${linked?"Disconnect":"Connect"}</button></div>
  <p class="settings-help">ROW.GG checks the public Roblox profile description. Never share your Roblox password or account cookies.</p></div>
  <div class="settings-card"><div class="settings-section-title">Preferences</div>
  <div class="settings-row"><div><b>Language</b><span>English</span></div><span class="settings-status">More languages coming later</span></div>
- <div class="settings-row"><div><b>Appearance</b><span>Dark theme</span></div><span class="settings-status">Default</span></div></div><div id="settings-message" class="settings-message" aria-live="polite"></div></section>\`;
+ <div class="settings-row"><div><b>Appearance</b><span>Dark theme</span></div><span class="settings-status">Default</span></div></div><div id="settings-message" class="settings-message" aria-live="polite"></div></section>`;
  document.querySelector("#edit-username").onclick=()=>{
   const current=profile?.username||"",row=document.querySelector("#settings-current-name");
-  row.innerHTML=\`<input class="settings-inline-input" id="new-username" value="\${esc(current)}" minlength="3" maxlength="20" autocomplete="username"><button class="settings-save" id="save-username">Save</button><button class="settings-cancel" id="cancel-username">Cancel</button>\`;
+  row.innerHTML=`<input class="settings-inline-input" id="new-username" value="${esc(current)}" minlength="3" maxlength="20" autocomplete="username"><button class="settings-save" id="save-username">Save</button><button class="settings-cancel" id="cancel-username">Cancel</button>`;
   document.querySelector("#cancel-username").onclick=()=>settingsPage();
   document.querySelector("#save-username").onclick=async()=>{
    const value=document.querySelector("#new-username").value.trim();
