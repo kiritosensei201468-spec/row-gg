@@ -1196,3 +1196,8 @@ header>nav{flex:1;justify-content:flex-end}
 .dropdown-option:focus-visible{outline:2px solid #ddd;outline-offset:2px}
 @keyframes dropdownIn{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){.sort-dropdown,.rating-dropdown{width:100%;flex:1 1 100%}.reviewform{grid-template-columns:1fr}}
+
+/* Keep the catalog controls above the product cards and their stacking layer. */
+.catalog{position:relative;z-index:2;overflow:visible}
+.catalog .tools{position:relative;z-index:3;overflow:visible}
+.grid{position:relative;z-index:1}
