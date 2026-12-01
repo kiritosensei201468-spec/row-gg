@@ -120,14 +120,15 @@ async function loadProfile(){
 function navRender(){
  if(!user){nav.innerHTML='<a class="nav-login" href="/log-in">Log in</a>';}
  else {nav.innerHTML='<a class="vip-nav" href="/purchase/Vip">VIP</a>';}
- const display=profile?.roblox_username||displayName();
+ const rowggName=displayName();
+ const robloxName=profile?.roblox_username||"";
  const avatar=profile?.roblox_avatar_url||"";
  const avatarEl=document.querySelector("#sidebar-avatar");
  const displayEl=document.querySelector("#sidebar-display");
  const usernameEl=document.querySelector("#sidebar-username");
- if(avatarEl){avatarEl.innerHTML=avatar?`<img src="${esc(avatar)}" alt="">`:esc(display.slice(0,1).toUpperCase());}
- if(displayEl)displayEl.textContent=display;
- if(usernameEl)usernameEl.textContent=user?`@${profile?.roblox_username||displayName()}`:"Sign in to your account";
+ if(avatarEl){avatarEl.innerHTML=avatar?`<img src="${esc(avatar)}" alt="Roblox avatar">`:esc(rowggName.slice(0,1).toUpperCase());}
+ if(displayEl)displayEl.textContent=rowggName;
+ if(usernameEl)usernameEl.textContent=user?(robloxName?`@${robloxName}`:`@${rowggName}`):"Sign in to your account";
  const logout=document.querySelector("#site-menu-logout");
  if(logout)logout.hidden=!user;
 }
@@ -407,28 +408,72 @@ function showSettingsVerification(operation,value,challengeId,email){
   challengeId=data.challenge_id;message.className="message";message.textContent="A new code has been sent.";resend.textContent="Resend code";setTimeout(()=>{resend.disabled=false},30000);
  };
 }
+function showRobloxConnectModal(){
+ if(!sb||!user){toast("Please log in first.");return}
+ const overlay=document.createElement("div");
+ overlay.className="roblox-connect-overlay";
+ overlay.innerHTML=\`<section class="roblox-connect-dialog" role="dialog" aria-modal="true" aria-labelledby="roblox-connect-title">
+  <button type="button" class="roblox-connect-close" aria-label="Close">×</button>
+  <div class="eyebrow">ROW.GG / CONNECT ACCOUNT</div><h2 id="roblox-connect-title">Connect Roblox.</h2>
+  <p>Enter your Roblox username. We'll give you a temporary code to place in your Roblox profile description.</p>
+  <form id="roblox-username-form"><label for="roblox-username-input">ROBLOX USERNAME</label><input id="roblox-username-input" name="username" maxlength="20" autocomplete="off" placeholder="Your Roblox username" required><button class="btn auth-submit" type="submit">Continue</button><div class="roblox-connect-message" aria-live="polite"></div></form>
+  <small>Never enter your Roblox password or share account cookies.</small>
+ </section>\`;
+ document.body.appendChild(overlay);
+ const close=()=>overlay.remove();
+ overlay.querySelector(".roblox-connect-close").onclick=close;
+ overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
+ overlay.querySelector("#roblox-username-input").focus();
+ overlay.querySelector("#roblox-username-form").onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=form.querySelector("button"),message=form.querySelector(".roblox-connect-message");
+  const username=form.querySelector("input").value.trim().replace(/^@/,"");
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){message.textContent="Enter a valid Roblox username.";return}
+  button.disabled=true;button.textContent="Looking up account…";message.textContent="";
+  const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username}});
+  if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";button.disabled=false;button.textContent="Continue";return}
+  overlay.querySelector(".roblox-connect-dialog").innerHTML=\`<button type="button" class="roblox-connect-close" aria-label="Close">×</button>
+   <div class="eyebrow">ONE-TIME PROFILE CHECK</div><h2 id="roblox-connect-title">Verify it's you.</h2>
+   <p>Open your Roblox profile for <strong>@\${esc(data.username)}</strong>, edit the About/description field, and paste this exact code:</p>
+   <div class="roblox-verification-code" id="roblox-verification-code">\${esc(data.verification_code)}</div>
+   <button type="button" class="roblox-copy-code" id="roblox-copy-code">Copy code</button>
+   <ol class="roblox-connect-steps"><li>Open your Roblox profile in a new tab.</li><li>Edit your profile description and add the code above.</li><li>Save your profile, return here, then press Verify.</li></ol>
+   <a class="roblox-profile-link" href="\${esc(data.profile_url)}" target="_blank" rel="noopener noreferrer">Open Roblox profile ↗</a>
+   <p class="roblox-expiry">This code expires in 10 minutes. You can remove it from your description after verification.</p>
+   <button class="btn auth-submit" id="roblox-verify-now" type="button">I've updated my description — Verify</button>
+   <div class="roblox-connect-message" id="roblox-verify-message" aria-live="polite"></div>\`;
+  overlay.querySelector(".roblox-connect-close").onclick=close;
+  overlay.querySelector("#roblox-copy-code").onclick=async()=>{
+   try{await navigator.clipboard.writeText(data.verification_code);overlay.querySelector("#roblox-copy-code").textContent="Copied!"}
+   catch{overlay.querySelector("#roblox-copy-code").textContent="Select and copy the code above"}
+  };
+  overlay.querySelector("#roblox-verify-now").onclick=async()=>{
+   const verifyButton=overlay.querySelector("#roblox-verify-now"),verifyMessage=overlay.querySelector("#roblox-verify-message");
+   verifyButton.disabled=true;verifyButton.textContent="Checking Roblox profile…";verifyMessage.textContent="";
+   const result=await sb.functions.invoke("roblox-profile-verify",{body:{action:"verify",challenge_id:data.challenge_id}});
+   if(result.error||!result.data?.success){verifyMessage.textContent=result.data?.error||result.error?.message||"Verification failed. Check your profile description and try again.";verifyButton.disabled=false;verifyButton.textContent="I've updated my description — Verify";return}
+   close();await loadProfile();navRender();toast("Roblox account verified and connected!");settingsPage();
+  };
+ };
+}
 function settingsPage(){
  if(!user){app.innerHTML='<section class="settings-shell"><div class="settings-card"><h1>Sign in required</h1><p>Log in to manage your ROW.GG account settings.</p><a class="btn" href="/log-in">Log in</a></div></section>';return}
- const robloxName=profile?.roblox_username||"Not binded";
- const linked=!!profile?.roblox_username;
- app.innerHTML=`<section class="settings-shell"><div class="settings-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Account <span class="gradient">settings.</span></h1><p>Manage your ROW.GG profile and account security.</p></div>
+ const robloxName=profile?.roblox_username||"Not linked";
+ const linked=!!(profile?.roblox_user_id&&profile?.roblox_username);
+ app.innerHTML=\`<section class="settings-shell"><div class="settings-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Account <span class="gradient">settings.</span></h1><p>Manage your ROW.GG profile and account security.</p></div>
  <div class="settings-card"><div class="settings-section-title">Profile</div>
- <div class="settings-row"><div><b>Username</b><span id="settings-current-name">${esc(displayName())}</span></div><button class="settings-edit" id="edit-username">Edit</button></div>
- <div class="settings-row"><div><b>Email</b><span>${esc(user.email||"Not available")}</span></div><span class="settings-status">Account email</span></div>
- <div class="settings-row"><div><b>Password</b><span>••••••••</span></div><button class="settings-edit" id="edit-password">Change</button></div>
- </div>
+ <div class="settings-row"><div><b>Username</b><span id="settings-current-name">\${esc(displayName())}</span></div><button class="settings-edit" id="edit-username">Edit</button></div>
+ <div class="settings-row"><div><b>Email</b><span>\${esc(user.email||"Not available")}</span></div><span class="settings-status">Account email</span></div>
+ <div class="settings-row"><div><b>Password</b><span>••••••••</span></div><button class="settings-edit" id="edit-password">Change</button></div></div>
  <div class="settings-card"><div class="settings-section-title">Connected accounts</div>
- <div class="settings-row roblox-settings-row"><div class="roblox-setting-info"><span class="roblox-mark">${profile?.roblox_avatar_url?`<img src="${esc(profile.roblox_avatar_url)}" alt="Roblox profile picture">`:"R"}</span><div><b>Roblox account</b><span id="roblox-account-status">${linked?`@${esc(robloxName)}`:"Not linked"}</span><small>${linked?"Your Roblox profile is connected to ROW.GG.":"Connect Roblox to unlock application downloads."}</small></div></div><button class="settings-edit" id="edit-roblox">${linked?"Manage":"Link account"}</button></div>
- <p class="settings-help">Linking will verify ownership through Roblox sign-in. ROW.GG will never ask for your Roblox password.</p>
- </div>
+ <div class="settings-row roblox-settings-row"><div class="roblox-setting-info"><span class="roblox-mark">\${profile?.roblox_avatar_url?\`<img src="\${esc(profile.roblox_avatar_url)}" alt="Roblox profile picture">\`:"R"}</span><div><b>Roblox account</b><span id="roblox-account-status">\${linked?\`@\${esc(robloxName)}\`:"Not linked"}</span><small>\${linked?"Your Roblox profile is verified and connected.":"Connect Roblox to verify ownership using a temporary profile-description code."}</small></div></div><button class="settings-edit" id="edit-roblox">\${linked?"Disconnect":"Connect"}</button></div>
+ <p class="settings-help">ROW.GG checks the public Roblox profile description. Never share your Roblox password or account cookies.</p></div>
  <div class="settings-card"><div class="settings-section-title">Preferences</div>
  <div class="settings-row"><div><b>Language</b><span>English</span></div><span class="settings-status">More languages coming later</span></div>
- <div class="settings-row"><div><b>Appearance</b><span>Dark theme</span></div><span class="settings-status">Default</span></div>
- </div><div id="settings-message" class="settings-message" aria-live="polite"></div></section>`;
+ <div class="settings-row"><div><b>Appearance</b><span>Dark theme</span></div><span class="settings-status">Default</span></div></div><div id="settings-message" class="settings-message" aria-live="polite"></div></section>\`;
  document.querySelector("#edit-username").onclick=()=>{
-  const current=profile?.username||"";
-  const row=document.querySelector("#settings-current-name");
-  row.innerHTML=`<input class="settings-inline-input" id="new-username" value="${esc(current)}" minlength="3" maxlength="20" autocomplete="username"><button class="settings-save" id="save-username">Save</button><button class="settings-cancel" id="cancel-username">Cancel</button>`;
+  const current=profile?.username||"",row=document.querySelector("#settings-current-name");
+  row.innerHTML=\`<input class="settings-inline-input" id="new-username" value="\${esc(current)}" minlength="3" maxlength="20" autocomplete="username"><button class="settings-save" id="save-username">Save</button><button class="settings-cancel" id="cancel-username">Cancel</button>\`;
   document.querySelector("#cancel-username").onclick=()=>settingsPage();
   document.querySelector("#save-username").onclick=async()=>{
    const value=document.querySelector("#new-username").value.trim();
@@ -446,15 +491,14 @@ function settingsPage(){
   };
  };
  document.querySelector("#edit-roblox").onclick=async()=>{
-  if(!sb||!user){toast("Please log in first.");return}
-  const button=document.querySelector("#edit-roblox");
-  button.disabled=true;button.textContent="Connecting…";
-  try{
-   const {data,error}=await sb.functions.invoke("roblox-oauth",{body:{action:"start"}});
-   if(error)throw error;
-   if(!data?.authorization_url)throw new Error(data?.error||"Could not start Roblox verification.");
-   location.assign(data.authorization_url);
-  }catch(error){toast(error.message||"Could not start Roblox verification.");button.disabled=false;button.textContent="Edit"}
+  if(linked){
+   if(!window.confirm("Disconnect your Roblox account from ROW.GG?"))return;
+   const button=document.querySelector("#edit-roblox");button.disabled=true;button.textContent="Disconnecting…";
+   const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"unlink"}});
+   if(error||!data?.success){toast(data?.error||error?.message||"Could not disconnect Roblox.");button.disabled=false;button.textContent="Disconnect";return}
+   await loadProfile();navRender();toast("Roblox account disconnected.");settingsPage();return;
+  }
+  showRobloxConnectModal();
  };
 }
 async function handleRobloxReturn(){
