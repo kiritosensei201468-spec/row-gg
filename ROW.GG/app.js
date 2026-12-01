@@ -408,6 +408,39 @@ function showSettingsVerification(operation,value,challengeId,email){
   challengeId=data.challenge_id;message.className="message";message.textContent="A new code has been sent.";resend.textContent="Resend code";setTimeout(()=>{resend.disabled=false},30000);
  };
 }
+function showRobloxDisconnectModal(){
+ if(document.querySelector("#roblox-disconnect-modal"))return;
+ const modal=document.createElement("div");
+ modal.id="roblox-disconnect-modal";
+ modal.innerHTML=`
+  <div class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="roblox-disconnect-title">
+   <h2 id="roblox-disconnect-title">Disconnect Roblox</h2>
+   <div class="logout-divider"></div>
+   <p>Are you sure you want to disconnect your Roblox account from ROW.GG?</p>
+   <div class="logout-actions">
+    <button type="button" class="logout-cancel">Cancel</button>
+    <button type="button" class="logout-confirm">Disconnect</button>
+   </div>
+  </div>`;
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();
+ modal.querySelector(".logout-cancel").onclick=close;
+ modal.addEventListener("click",e=>{if(e.target===modal)close()});
+ modal.querySelector(".logout-confirm").onclick=async()=>{
+  const button=modal.querySelector(".logout-confirm");
+  button.disabled=true;button.textContent="Disconnecting…";
+  const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"unlink"}});
+  if(error||!data?.success){
+   button.disabled=false;button.textContent="Disconnect";
+   const message=data?.error||error?.message||"Could not disconnect Roblox. Please try again.";
+   let notice=modal.querySelector(".roblox-disconnect-error");
+   if(!notice){notice=document.createElement("p");notice.className="roblox-disconnect-error";modal.querySelector(".logout-dialog")?.appendChild(notice)}
+   notice.textContent=message;return;
+  }
+  close();await loadProfile();navRender();toast("Roblox account disconnected.");settingsPage();
+ };
+ modal.querySelector(".logout-cancel").focus();
+}
 function showRobloxConnectModal(){
  if(!sb||!user){toast("Please log in first.");return}
  const overlay=document.createElement("div");
@@ -501,14 +534,8 @@ function settingsPage(){
    await startSettingsVerification("password",value);
   };
  };
- document.querySelector("#edit-roblox").onclick=async()=>{
-  if(linked){
-   if(!window.confirm("Disconnect your Roblox account from ROW.GG?"))return;
-   const button=document.querySelector("#edit-roblox");button.disabled=true;button.textContent="Disconnecting…";
-   const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"unlink"}});
-   if(error||!data?.success){toast(data?.error||error?.message||"Could not disconnect Roblox.");button.disabled=false;button.textContent="Disconnect";return}
-   await loadProfile();navRender();toast("Roblox account disconnected.");settingsPage();return;
-  }
+ document.querySelector("#edit-roblox").onclick=()=>{
+  if(linked){showRobloxDisconnectModal();return}
   showRobloxConnectModal();
  };
 }
