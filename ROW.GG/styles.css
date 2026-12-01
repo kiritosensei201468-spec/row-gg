@@ -1150,3 +1150,31 @@ header>nav{flex:1;justify-content:flex-end}
 .roblox-connect-dialog .roblox-verification-code{margin-top:16px}
 .roblox-connect-message{margin-top:12px;padding:9px 11px;border-radius:9px;background:#ff777710;color:#ffb1b1}
 .roblox-connect-message:empty{display:none}
+
+
+/* Rounded rating selector on every product detail page */
+.reviewform select#rating {
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 42px 12px 18px;
+  border: 1px solid #a58aff55;
+  border-radius: 999px;
+  background-color: #171827;
+  color: #f6f6fb;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c5b7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 17px center;
+}
+.reviewform select#rating:hover,
+.reviewform select#rating:focus {
+  border-color: #b9a8ff;
+  box-shadow: 0 0 0 4px #a58aff18;
+}
+.reviewform select#rating option {
+  background: #171827;
+  color: #f6f6fb;
+}
