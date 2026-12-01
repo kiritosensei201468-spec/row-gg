@@ -1116,3 +1116,26 @@ header>nav{flex:1;justify-content:flex-end}
 .download-locked>b{display:block;color:#d7c8ff;font-size:14px}
 .download-locked p{margin:8px 0 4px;color:#aaa7b9;font-size:13px;line-height:1.7}
 .download-locked .btn{display:inline-block}
+
+
+/* Roblox profile-description account verification */
+.roblox-connect-overlay{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;padding:18px;background:#05050be8;backdrop-filter:blur(9px);animation:accountVerifyFade .18s ease both}
+.roblox-connect-dialog{position:relative;width:min(470px,100%);max-height:min(88dvh,760px);overflow:auto;padding:28px;border:1px solid #ffffff25;border-radius:20px;background:linear-gradient(145deg,#1a1928,#0b0c13 78%);box-shadow:0 28px 90px #000c}
+.roblox-connect-dialog h2{margin:9px 0 12px;color:#fff;font:700 26px "Space Grotesk"}
+.roblox-connect-dialog p{color:#b4b2c2;font-size:13px;line-height:1.75}
+.roblox-connect-dialog p strong{color:#fff}
+.roblox-connect-close{position:absolute;right:15px;top:13px;width:34px;height:34px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff08;color:#ddd;font-size:22px;cursor:pointer}
+.roblox-connect-dialog form{display:grid;gap:11px;margin-top:20px}
+.roblox-connect-dialog form label{font-size:11px;font-weight:800;letter-spacing:1px;color:#aaa8ba}
+.roblox-connect-dialog form input{width:100%;box-sizing:border-box;padding:14px;border:1px solid #ffffff28;border-radius:10px;background:#090a11;color:#fff;font-size:15px;outline:none}
+.roblox-connect-dialog form input:focus{border-color:#a58aff;box-shadow:0 0 0 3px #a58aff20}
+.roblox-connect-dialog .auth-submit{width:100%;margin-top:4px}
+.roblox-connect-dialog>small{display:block;margin-top:17px;color:#898797;font-size:11px;line-height:1.6}
+.roblox-connect-message{min-height:18px;color:#ffaaaa;font-size:12px;line-height:1.5}
+.roblox-verification-code{margin:18px 0 8px;padding:16px 10px;border:1px dashed #a58aff80;border-radius:12px;background:#a58aff12;color:#e7ddff;text-align:center;font:700 22px "Space Grotesk";letter-spacing:2px;overflow-wrap:anywhere;user-select:all}
+.roblox-copy-code{display:block;margin:0 auto 18px;padding:8px 14px;border:1px solid #ffffff26;border-radius:9px;background:#252238;color:#d9ceff;font-size:12px;font-weight:700;cursor:pointer}
+.roblox-connect-steps{display:grid;gap:8px;padding-left:20px;color:#b9b7c9;font-size:12px;line-height:1.65}
+.roblox-profile-link{display:inline-block;margin:8px 0 2px;color:#c4adff;font-size:13px;font-weight:700;text-decoration:none}
+.roblox-profile-link:hover{text-decoration:underline;text-underline-offset:3px}
+.roblox-connect-dialog .roblox-expiry{margin:12px 0;color:#898797;font-size:11px}
+@media(max-width:520px){.roblox-connect-dialog{padding:23px 19px}.roblox-verification-code{font-size:18px;letter-spacing:1px}}
