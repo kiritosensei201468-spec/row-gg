@@ -14,7 +14,8 @@ const app=document.querySelector("#app"),nav=document.querySelector("#auth-nav")
 let user=null,profile=null,channel=null,chatStarted=false,productRatings={},revealObserver=null,currentCatalogBase="/products";
 
 const products = [
-  { slug:"roblox-studio", name:"Roblox Studio", desc:"Create, build and publish Roblox experiences.", image:"images/roblox-studio.svg", url:"https://create.roblox.com/" },
+  { slug:"app1.png", name:"Madium", desc:"Madium Executor is a Roblox Lua executor built for users who want reliable script execution, strong anti-detection tools, and high compatibility.
+Designed for Roblox Web users, Madium Executor delivers fast injection, HWID seed randomizer, emulator support, 99% UNC and 100% SUNC compatibility, along with frequent updates. Its clean interface makes script execution simple while giving experienced users the advanced tools they expect.", image:"images/app1.png", url:"https://create.roblox.com/" },
   { slug:"blender", name:"Blender", desc:"Create 3D models, animations and visual effects.", image:"images/blender.svg", url:"https://www.blender.org/download/" },
   { slug:"obs-studio", name:"OBS Studio", desc:"Record video and livestream your projects.", image:"images/obs-studio.svg", url:"https://obsproject.com/download" },
   { slug:"visual-studio-code", name:"Visual Studio Code", desc:"A powerful code editor for your development workflow.", image:"images/vscode.svg", url:"https://code.visualstudio.com/download" },
