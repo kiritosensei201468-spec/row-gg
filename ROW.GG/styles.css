@@ -1201,3 +1201,73 @@ header>nav{flex:1;justify-content:flex-end}
 .catalog{position:relative;z-index:2;overflow:visible}
 .catalog .tools{position:relative;z-index:3;overflow:visible}
 .grid{position:relative;z-index:1}
+
+
+/* Product presentation: clean logo treatment and compact, even-height cards */
+.card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.card .art{
+  height:150px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(145deg,#171923,#101116);
+}
+.card .art img{
+  width:100%;
+  height:100%;
+  padding:0;
+  object-fit:contain;
+  mix-blend-mode:screen;
+}
+.card-logo-slot{
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.card-logo-slot img{
+  padding:0;
+  object-fit:contain;
+  mix-blend-mode:screen;
+}
+.card h3{
+  flex:0 0 auto;
+}
+.card > p{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  line-clamp:3;
+  overflow:hidden;
+  min-height:0;
+  max-height:calc(1.75em * 3);
+  margin:8px 0 0;
+}
+.cardfoot{
+  margin-top:auto;
+  padding-top:12px;
+}
+.detail-logo-box{
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  width:min(82%,420px);
+}
+.detail-logo-box .logo-monogram{
+  display:none;
+}
+.detail-logo-box img{
+  padding:0;
+  object-fit:contain;
+  mix-blend-mode:screen;
+}
+.detailart{
+  background:radial-gradient(circle at 50% 45%,#a58aff18,transparent 58%),#101116;
+  border-color:#ffffff18;
+}
+@media(max-width:600px){
+  .card .art{height:125px}
+}
