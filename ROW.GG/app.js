@@ -163,11 +163,17 @@ function home(){
 }
 function card(p,base=currentCatalogBase){
  const r=productRatings[p.slug],rating=r?.avg?Number(r.avg).toFixed(1):"—",count=r?.count||0;
- return `<article class="card reveal" data-name="${p.name.toLowerCase()}"><a href="${base}/${p.slug}"><div class="art">
-  <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">
-  <span>${esc(p.name)}</span>
-  <i>↗</i>
-</div></a><div class="card-meta"><span class="card-app-identity"><span class="card-logo-slot"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.image)}" alt="${esc(p.name)} logo" loading="lazy" onerror="this.hidden=true"></span><span>APPLICATION</span></span><span class="available"><i></i> Available</span></div><h3>${p.name}</h3><p>${p.desc}</p><div class="cardfoot"><span>★ ${rating} <small>(${count})</small></span><a href="${base}/${p.slug}">Details ↗</a></div></article>`;
+ return `<article class="card reveal" data-name="${esc(p.name.toLowerCase())}">
+  <a class="card-art-link" href="${base}/${p.slug}" aria-label="Open ${esc(p.name)} details">
+   <div class="art">
+    <img class="art-preview" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">
+    <span class="art-name">${esc(p.name)}</span><i class="art-arrow">↗</i>
+    <div class="art-description" aria-hidden="true"><span class="art-description-label">ABOUT THIS PRODUCT</span><p>${esc(p.desc)}</p><span class="art-description-hint">Open details ↗</span></div>
+   </div>
+  </a>
+  <div class="card-meta"><span class="card-app-identity"><span class="card-logo-slot"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.image)}" alt="${esc(p.name)} logo" loading="lazy" onerror="this.hidden=true"></span><span>APPLICATION</span></span><span class="available"><i></i> Available</span></div>
+  <h3>${esc(p.name)}</h3><div class="cardfoot"><span>★ ${rating} <small>(${count})</small></span><a href="${base}/${p.slug}">Details ↗</a></div>
+ </article>`;
 }
 async function loadRatings(){
  productRatings={};
