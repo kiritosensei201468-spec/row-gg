@@ -1400,3 +1400,33 @@ header>nav{flex:1;justify-content:flex-end}
   box-sizing:border-box;
 }
 .card .art .art-preview{padding:12px;box-sizing:border-box}
+
+
+/* Small product mark in the lower-left corner of the detail preview. */
+.detail-mini-logo{
+  position:absolute;
+  z-index:4;
+  left:18px;
+  bottom:18px;
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid #ffffff28;
+  border-radius:12px;
+  background:#171820;
+  box-shadow:0 8px 24px #0008;
+  backdrop-filter:blur(10px);
+}
+.detail-mini-logo img{
+  display:block;
+  width:100%;
+  height:100%;
+  padding:6px;
+  box-sizing:border-box;
+  object-fit:contain;
+}
+@media(max-width:600px){
+  .detail-mini-logo{left:12px;bottom:12px;width:40px;height:40px;border-radius:10px}
+}
