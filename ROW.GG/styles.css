@@ -1374,7 +1374,7 @@ header>nav{flex:1;justify-content:flex-end}
   max-width:none;
   max-height:none;
   padding:0;
-  object-fit:cover;
+  object-fit:contain;
   mix-blend-mode:normal;
 }
 @media(max-width:600px){
@@ -1385,3 +1385,18 @@ header>nav{flex:1;justify-content:flex-end}
 @media(prefers-reduced-motion:reduce){
   .card .art-preview,.card .art-name,.card .art-arrow,.card .art-description{transition:none}
 }
+
+
+/* Never crop product icons: preserve each image's full aspect ratio. */
+.card .art .art-preview,
+.card-logo-slot img,
+.detail-logo-box img{
+  object-fit:contain !important;
+}
+.detail-logo-box img{
+  width:100%;
+  height:100%;
+  padding:12px;
+  box-sizing:border-box;
+}
+.card .art .art-preview{padding:12px;box-sizing:border-box}
