@@ -1274,6 +1274,7 @@ header>nav{flex:1;justify-content:flex-end}
 
 
 /* Product cards: reveal the description inside the preview area on hover/focus. */
+.detailart{position:relative;}
 .card .art{
   position:relative;
   isolation:isolate;
@@ -1373,7 +1374,7 @@ header>nav{flex:1;justify-content:flex-end}
   max-width:none;
   max-height:none;
   padding:0;
-  object-fit:contain;
+  object-fit:cover;
   mix-blend-mode:normal;
 }
 @media(max-width:600px){
