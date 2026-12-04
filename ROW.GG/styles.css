@@ -1432,8 +1432,7 @@ header>nav{flex:1;justify-content:flex-end}
 }
 
 
-/* Preserve the established preview-box dimensions. Fit each product
-   image independently so the full logo stays visible and proportional. */
+/* Restore the previous product-detail preview sizing. */
 .detailart{
   aspect-ratio:auto;
   min-height:360px;
@@ -1441,14 +1440,9 @@ header>nav{flex:1;justify-content:flex-end}
   align-self:stretch;
 }
 .detail-logo-box img{
-  width:100%;
-  height:100%;
-  padding:7% !important;
-  box-sizing:border-box;
+  padding:38px !important;
   object-fit:contain !important;
-  object-position:center;
 }
 @media(max-width:600px){
   .detailart{min-height:250px}
-  .detail-logo-box img{padding:6% !important}
 }
