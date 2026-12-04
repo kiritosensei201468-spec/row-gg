@@ -549,7 +549,8 @@ nav button:hover,nav a:hover{border-color:#ffffff80;background:#222}
   z-index: 100;
 }
 /* ROW.GG centered logout confirmation */
-#logout-modal {
+#logout-modal,
+#discord-disconnect-modal {
   position: fixed;
   inset: 0;
   z-index: 10000;
