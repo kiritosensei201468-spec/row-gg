@@ -720,7 +720,10 @@ async function render() {
     app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">Free Fire collection</div><h1>Free Fire <span class="gradient">applications.</span></h1><div class="game-empty-state">Sorry, there are no applications available.</div></section>';
   } else if (detailPage) {
     await detail(p.split("/").pop(), robloxCatalog ? "/Roblox/products" : "/products", robloxCatalog ? robloxProducts : products);
-  } else if (lower === "/minigames") {\n    app.innerHTML = arcadePage();\n    initArcade();\n  } else if (lower === "/minigames") {\n    app.innerHTML = arcadePage();\n    initArcade();\n  } else if (lower === "/privacy") {
+  } else if (lower === "/minigames") {
+    app.innerHTML = arcadePage();
+    initArcade();
+  } else if (lower === "/privacy") {
     policyPage("privacy");
   } else if (lower === "/terms") {
     policyPage("terms");
@@ -968,7 +971,7 @@ document.querySelector("#site-menu-logout").onclick = () => {
   closeSiteMenu();
   showLogoutModal();
 };
-document.querySelector("#sidebar-minigames").onclick = () => { closeSiteMenu(); history.pushState({}, "", "/Minigames"); render(); }; history.pushState({}, "", "/Minigames"); render(); };
+document.querySelector("#sidebar-minigames").onclick = () => { closeSiteMenu(); history.pushState({}, "", "/Minigames"); render(); };
 document.addEventListener("click", event => {
   if (event.target.closest("#site-menu a")) closeSiteMenu();
   else if (!event.target.closest(".site-menu-wrap")) closeSiteMenu();
