@@ -61,7 +61,8 @@ document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.orig
 onpopstate=render;
 async function loadProfile(){
  if(!sb||!user){profile=null;return}
- let result=await sb.from("profiles").select("id,username,roblox_user_id,roblox_username,roblox_avatar_url").eq("id",user.id).maybeSingle();
+ let result=await sb.from("profiles").select("id,username,roblox_user_id,roblox_username,roblox_avatar_url,discord_user_id,discord_username,discord_avatar_url").eq("id",user.id).maybeSingle();
+ if(result.error && /discord_(user_id|username|avatar_url)/i.test(result.error.message||"")) result=await sb.from("profiles").select("id,username,roblox_user_id,roblox_username,roblox_avatar_url").eq("id",user.id).maybeSingle();
  if(result.error && /roblox_(user_id|username|avatar_url)/i.test(result.error.message||"")) result=await sb.from("profiles").select("id,username").eq("id",user.id).maybeSingle();
  if(!result.error)profile=result.data;
 }
@@ -550,6 +551,8 @@ function settingsPage(){
  if(!user){app.innerHTML='<section class="settings-shell"><div class="settings-card"><h1>Sign in required</h1><p>Log in to manage your ROW.GG account settings.</p><a class="btn" href="/log-in">Log in</a></div></section>';return}
  const robloxName=profile?.roblox_username||"Not linked";
  const linked=!!(profile?.roblox_user_id&&profile?.roblox_username);
+ const discordName=profile?.discord_username||"Not connected";
+ const discordLinked=!!(profile?.discord_user_id&&profile?.discord_username);
  app.innerHTML=`<section class="settings-shell"><div class="settings-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Account <span class="gradient">settings.</span></h1><p>Manage your ROW.GG profile and account security.</p></div>
  <div class="settings-card"><div class="settings-section-title">Profile</div>
  <div class="settings-row"><div><b>Username</b><span id="settings-current-name">${esc(displayName())}</span></div><button class="settings-edit" id="edit-username">Edit</button></div>
@@ -557,7 +560,9 @@ function settingsPage(){
  <div class="settings-row"><div><b>Password</b><span>••••••••</span></div><button class="settings-edit" id="edit-password">Change</button></div></div>
  <div class="settings-card"><div class="settings-section-title">Connected accounts</div>
  <div class="settings-row roblox-settings-row"><div class="roblox-setting-info"><span class="roblox-mark">${profile?.roblox_avatar_url?`<img src="${esc(profile.roblox_avatar_url)}" alt="Roblox profile picture">`:"R"}</span><div><b>Roblox account</b><span id="roblox-account-status">${linked?`@${esc(robloxName)}`:"Not linked"}</span><small>${linked?"Your Roblox profile is verified and connected.":"Connect Roblox to verify ownership using a temporary profile-description code."}</small></div></div><button class="settings-edit" id="edit-roblox">${linked?"Disconnect":"Connect"}</button></div>
- <p class="settings-help">ROW.GG checks the public Roblox profile description. Never share your Roblox password or account cookies.</p></div>
+ <p class="settings-help">ROW.GG checks the public Roblox profile description. Never share your Roblox password or account cookies.</p>
+ <div class="settings-row discord-settings-row"><div class="discord-setting-info"><span class="discord-mark">${profile?.discord_avatar_url?`<img src="${esc(profile.discord_avatar_url)}" alt="Discord profile picture">`:"D"}</span><div><b>Discord account</b><span id="discord-account-status">${discordLinked?`@${esc(discordName)}`:"Not connected"}</span><small>${discordLinked?"Your Discord account is connected to ROW.GG.":"Optional. Connect your Discord account if you want."}</small></div></div><button class="settings-edit" id="edit-discord">${discordLinked?"Disconnect":"Connect"}</button></div>
+ </div>
  <div class="settings-card"><div class="settings-section-title">Preferences</div>
  <div class="settings-row"><div><b>Language</b><span>English</span></div><span class="settings-status">More languages coming later</span></div>
  <div class="settings-row"><div><b>Appearance</b><span>Dark theme</span></div><span class="settings-status">Default</span></div></div><div id="settings-message" class="settings-message" aria-live="polite"></div></section>`;
@@ -584,6 +589,20 @@ function settingsPage(){
   if(linked){showRobloxDisconnectModal();return}
   showRobloxConnectModal();
  };
+ document.querySelector("#edit-discord").onclick=async()=>{
+  const button=document.querySelector("#edit-discord");
+  if(discordLinked){
+   if(!window.confirm("Disconnect your Discord account from ROW.GG?"))return;
+   button.disabled=true;button.textContent="Disconnecting…";
+   const result=await sb.functions.invoke("discord-oauth",{body:{action:"disconnect"}});
+   if(result.error||!result.data?.success){toast(result.data?.error||result.error?.message||"Could not disconnect Discord.");button.disabled=false;button.textContent="Disconnect";return}
+   await loadProfile();toast("Discord account disconnected.");settingsPage();return;
+  }
+  button.disabled=true;button.textContent="Connecting…";
+  const result=await sb.functions.invoke("discord-oauth",{body:{action:"start"}});
+  if(result.error||!result.data?.authorization_url){toast(result.data?.error||result.error?.message||"Could not start Discord authorization.");button.disabled=false;button.textContent="Connect";return}
+  location.assign(result.data.authorization_url);
+ };
 }
 async function handleRobloxReturn(){
  const params=new URLSearchParams(location.search);
@@ -594,6 +613,20 @@ async function handleRobloxReturn(){
   await loadProfile();navRender();toast("Roblox account verified and connected!");
  }else{
   toast(params.get("reason")==="already_linked"?"That Roblox account is already linked to another ROW.GG account.":"Roblox verification was cancelled or failed.");
+ }
+}
+async function handleDiscordReturn(){
+ const params=new URLSearchParams(location.search);
+ const result=params.get("discord");
+ if(!result)return;
+ history.replaceState({}, "", "/account/settings");
+ if(result==="success"){
+  await loadProfile();navRender();toast("Discord account connected successfully!");settingsPage();
+ }else if(result==="cancelled"){
+  toast("Discord connection was cancelled.");
+ }else{
+  const reason=params.get("reason");
+  toast(reason==="already_linked"?"That Discord account is already connected to another ROW.GG account.":"Discord connection failed. Please try again.");
  }
 }
 async function render() {
@@ -882,7 +915,7 @@ document.querySelector("#chat-open").onclick=openChat;
 document.querySelector("#chat-close").onclick=()=>{document.querySelector("#chat").classList.remove("open");document.querySelector("#shade").classList.remove("open")};
 document.querySelector("#shade").onclick=document.querySelector("#chat-close").onclick;
 if(sb)sb.auth.onAuthStateChange(async(_e,s)=>{user=s?.user||null;profile=null;if(user)await loadProfile();navRender();chatStarted=false});
-refresh().then(async()=>{await handleRobloxReturn();render()});
+refresh().then(async()=>{await handleRobloxReturn();await handleDiscordReturn();render()});
 })();
 
 
