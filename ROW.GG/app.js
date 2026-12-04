@@ -162,39 +162,6 @@ function home(){
  <section class="feature-grid"><article class="feature-card reveal"><div class="feature-icon">⌕</div><h3>Find faster</h3><p>Search the collection and get straight to the tools you're looking for.</p></article><article class="feature-card reveal"><div class="feature-icon">★</div><h3>Community reviews</h3><p>See ratings and feedback shared by the ROW.GG community.</p></article><article class="feature-card reveal"><div class="feature-icon">◉</div><h3>Stay connected</h3><p>Join the general chat and connect with other members.</p></article></section>
  <footer class="site-footer"><span>© ROW.GG</span><span><a href="/privacy">Privacy</a>　<a href="/terms">Terms</a>　<a href="#" target="_blank" rel="noopener">YouTube — add link</a>　<a href="https://discord.gg/tEZUkXa97" target="_blank" rel="noopener">Discord ↗</a></span></footer>`;
 }
-function miniGamesPage(){
- const games=[
-  {icon:"💣",name:"Mines",type:"ARCADE CHALLENGE",desc:"Reveal safe tiles, avoid hidden mines and see how far your run can go.",detail:"Game rules and free-play mode coming soon."},
-  {icon:"🎰",name:"Bet",type:"3-REEL SLOT ARCADE",desc:"Spin three classic reels with cherries, lemons, grapes, stars, diamonds and lucky sevens.",detail:"Classic symbols · Matching combinations · Virtual RC only"},
-  {icon:"🎡",name:"Lucky Wheel",type:"LUCKY SPIN",desc:"Give the wheel a spin and see which virtual RC prize it lands on.",detail:"Daily-spin rules and prize odds to be finalized."},
-  {icon:"🔢",name:"Higher or Lower",type:"MULTIPLAYER",desc:"Guess whether the next number will be higher or lower, then challenge your friends.",detail:"Friend rooms and multiplayer rules coming soon."},
-  {icon:"⭕",name:"Tic-Tac-Toe",type:"PLAY WITH FRIENDS",desc:"Invite a friend, take turns and try to get three marks in a row.",detail:"Private friend matches planned."},
-  {icon:"🚀",name:"Crash Simulator",type:"ARCADE SIMULATOR",desc:"Watch a rising multiplier climb in a quick arcade round and learn to read the pattern.",detail:"Free virtual practice mode planned."},
-  {icon:"🎁",name:"Mystery Boxes",type:"RANDOM REWARD BOX",desc:"Open a virtual mystery box to reveal one of the planned RC prizes.",detail:"Planned box price: 200 RC · Prize pool: 5–5,000 RC"},
-  {icon:"🎟️",name:"Scratch Cards",type:"SCRATCH TO REVEAL",desc:"Buy a virtual card, scratch the silver coating with your mouse or finger and reveal its prize.",detail:"Planned card price: 20 RC · Prize pool: 5–200 RC"}
- ];
- return `<section class="minigames-page">
-  <div class="minigames-hero">
-   <div class="minigames-hero-copy">
-    <div class="eyebrow"><span class="pulse-dot"></span> ROW.GG ARCADE</div>
-    <h1>Play more.<br><span class="gradient">Have fun.</span></h1>
-    <p>Quick arcade challenges, multiplayer matches and surprises — all in one place.</p>
-    <div class="minigames-hero-tags"><span>8 GAMES PLANNED</span><span>VIRTUAL RC ONLY</span><span>MORE COMING</span></div>
-   </div>
-   <div class="arcade-hero-art" aria-hidden="true"><div class="arcade-orbit"></div><div class="arcade-core">🎮</div><span class="arcade-float arcade-float-one">🎯</span><span class="arcade-float arcade-float-two">🏆</span><span class="arcade-float arcade-float-three">✨</span></div>
-  </div>
-  <div class="minigames-section-head"><div><div class="eyebrow">THE GAME LIBRARY</div><h2>Choose your <span class="gradient">game.</span></h2><p>These games are being planned. They are not playable yet.</p></div><div class="rc-preview"><span>ROW COINS</span><b>RC</b><small>Wallet coming soon</small></div></div>
-  <div class="minigames-grid">
-   ${games.map((g,i)=>`<article class="minigame-card reveal">
-    <div class="minigame-card-top"><div class="minigame-icon" aria-hidden="true">${g.icon}</div><span class="minigame-number">0${i+1}</span></div>
-    <div class="minigame-type">${g.type}</div><h3>${g.name}</h3><p>${g.desc}</p>
-    <div class="minigame-detail">${g.detail}</div>
-    <button class="minigame-soon" type="button" disabled>Coming soon <span>↗</span></button>
-   </article>`).join("")}
-  </div>
-  <div class="minigames-footnote"><span>✦</span><p>ROW Coins are virtual website points. No real-money deposits, cash prizes or withdrawals.</p></div>
- </section>`;
-}
 function card(p,base=currentCatalogBase){
  const r=productRatings[p.slug],rating=r?.avg?Number(r.avg).toFixed(1):"—",count=r?.count||0;
  return `<article class="card reveal" data-name="${esc(p.name.toLowerCase())}">
@@ -716,7 +683,7 @@ async function render() {
     app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">Free Fire collection</div><h1>Free Fire <span class="gradient">applications.</span></h1><div class="game-empty-state">Sorry, there are no applications available.</div></section>';
   } else if (detailPage) {
     await detail(p.split("/").pop(), robloxCatalog ? "/Roblox/products" : "/products", robloxCatalog ? robloxProducts : products);
-  } else if (lower === "/minigames") {\n    app.innerHTML = miniGamesPage();\n  } else if (lower === "/privacy") {
+  } else if (lower === "/privacy") {
     policyPage("privacy");
   } else if (lower === "/terms") {
     policyPage("terms");
@@ -964,7 +931,7 @@ document.querySelector("#site-menu-logout").onclick = () => {
   closeSiteMenu();
   showLogoutModal();
 };
-document.querySelector("#sidebar-minigames").onclick = () => { closeSiteMenu(); go("/Minigames"); };
+document.querySelector("#sidebar-minigames").onclick = () => toast("Minigames are not available now.");
 document.addEventListener("click", event => {
   if (event.target.closest("#site-menu a")) closeSiteMenu();
   else if (!event.target.closest(".site-menu-wrap")) closeSiteMenu();
