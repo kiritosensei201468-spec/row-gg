@@ -692,7 +692,7 @@ function arcadeHandle(e){
  if(b.dataset.lane!==undefined){let s=window.arcadeC;if(s.d)return;let lane=+b.dataset.lane,hit=Math.floor(Math.random()*3);if(lane===hit){s.d=true;document.querySelector("#mini-msg").textContent="Crash! You survived "+s.s+" moves.";document.querySelector("#obstacle").textContent="💥";document.querySelectorAll("[data-lane]").forEach(x=>x.disabled=true)}else{s.s++;document.querySelector("#mini-msg").textContent="Nice dodge! Moves survived: "+s.s+" · +2 points";document.querySelector("#lane"+lane).classList.add("active");document.querySelector("#obstacle").textContent=["☄️","🪨","⚡"][Math.floor(Math.random()*3)];arcadeAdd(2)}return}
  if(b.dataset.box!==undefined){let s=window.arcadeB;if(s.done)return;s.done=true;let r=s.r[Math.floor(Math.random()*s.r.length)];s.answer=r[1];document.querySelector("#box-result").textContent=r[0];document.querySelector("#box-answer").hidden=false;document.querySelectorAll(".mystery-box").forEach(x=>x.disabled=true);return}
 }
-function initArcade(){let a=document.querySelector("#mini-arena");if(a)a.addEventListener("click",arcadeHandle)}
+function initArcade(){app.querySelectorAll("[data-arcade]").forEach(b=>b.addEventListener("click",()=>arcadeStart(b.dataset.arcade)));let a=document.querySelector("#mini-arena");if(a)a.addEventListener("click",arcadeHandle)}
 
 async function render() {
   const p = location.pathname.replace(/\/+$/, "") || "/";
