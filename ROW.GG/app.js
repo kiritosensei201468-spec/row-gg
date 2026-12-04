@@ -547,6 +547,39 @@ function showRobloxConnectModal(){
   };
  };
 }
+function showDiscordDisconnectModal(){
+ if(document.querySelector("#discord-disconnect-modal"))return;
+ const modal=document.createElement("div");
+ modal.id="discord-disconnect-modal";
+ modal.innerHTML=`
+  <div class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="discord-disconnect-title">
+   <h2 id="discord-disconnect-title">Disconnect Discord</h2>
+   <div class="logout-divider"></div>
+   <p>Are you sure you want to disconnect your Discord account from ROW.GG?</p>
+   <div class="logout-actions">
+    <button type="button" class="logout-cancel">Cancel</button>
+    <button type="button" class="logout-confirm">Disconnect</button>
+   </div>
+  </div>`;
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();
+ modal.querySelector(".logout-cancel").onclick=close;
+ modal.addEventListener("click",e=>{if(e.target===modal)close()});
+ modal.querySelector(".logout-confirm").onclick=async()=>{
+  const button=modal.querySelector(".logout-confirm");
+  button.disabled=true;button.textContent="Disconnecting…";
+  const {data,error}=await sb.functions.invoke("discord-oauth",{body:{action:"disconnect"}});
+  if(error||!data?.success){
+   button.disabled=false;button.textContent="Disconnect";
+   const message=data?.error||error?.message||"Could not disconnect Discord. Please try again.";
+   let notice=modal.querySelector(".discord-disconnect-error");
+   if(!notice){notice=document.createElement("p");notice.className="discord-disconnect-error";modal.querySelector(".logout-dialog")?.appendChild(notice)}
+   notice.textContent=message;return;
+  }
+  close();await loadProfile();navRender();toast("Discord account disconnected.");settingsPage();
+ };
+ modal.querySelector(".logout-cancel").focus();
+}
 function settingsPage(){
  if(!user){app.innerHTML='<section class="settings-shell"><div class="settings-card"><h1>Sign in required</h1><p>Log in to manage your ROW.GG account settings.</p><a class="btn" href="/log-in">Log in</a></div></section>';return}
  const robloxName=profile?.roblox_username||"Not linked";
@@ -589,19 +622,14 @@ function settingsPage(){
   if(linked){showRobloxDisconnectModal();return}
   showRobloxConnectModal();
  };
- document.querySelector("#edit-discord").onclick=async()=>{
+ document.querySelector("#edit-discord").onclick=()=>{
+  if(discordLinked){showDiscordDisconnectModal();return}
   const button=document.querySelector("#edit-discord");
-  if(discordLinked){
-   if(!window.confirm("Disconnect your Discord account from ROW.GG?"))return;
-   button.disabled=true;button.textContent="Disconnecting…";
-   const result=await sb.functions.invoke("discord-oauth",{body:{action:"disconnect"}});
-   if(result.error||!result.data?.success){toast(result.data?.error||result.error?.message||"Could not disconnect Discord.");button.disabled=false;button.textContent="Disconnect";return}
-   await loadProfile();toast("Discord account disconnected.");settingsPage();return;
-  }
   button.disabled=true;button.textContent="Connecting…";
-  const result=await sb.functions.invoke("discord-oauth",{body:{action:"start"}});
-  if(result.error||!result.data?.authorization_url){toast(result.data?.error||result.error?.message||"Could not start Discord authorization.");button.disabled=false;button.textContent="Connect";return}
-  location.assign(result.data.authorization_url);
+  sb.functions.invoke("discord-oauth",{body:{action:"start"}}).then(result=>{
+   if(result.error||!result.data?.authorization_url){toast(result.data?.error||result.error?.message||"Could not start Discord authorization.");button.disabled=false;button.textContent="Connect";return}
+   location.assign(result.data.authorization_url);
+  });
  };
 }
 async function handleRobloxReturn(){
