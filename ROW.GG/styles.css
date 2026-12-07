@@ -1347,3 +1347,16 @@ header>nav{flex:1;justify-content:flex-end}
 .offer-prime .offer-provider-kind,.offer-prime h3,.offer-polltastic .offer-provider-kind,.offer-polltastic h3{color:#382d67}
 @media(max-width:900px){.offers-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.offers-intro{grid-template-columns:1fr .55fr;padding:27px}.offers-hero-art{transform:scale(.85)}}
 @media(max-width:600px){.offers-intro{grid-template-columns:1fr;padding:23px 19px}.offers-hero-art{height:125px;transform:scale(.78);margin-top:-8px}.offers-section-heading{align-items:flex-start;flex-direction:column}.offers-grid,.offers-grid-three{grid-template-columns:1fr}.offer-provider-card{min-height:190px}.offer-brand-mark{height:58px}.offers-notice{padding:13px}.offers-page .arcade-tabs a{padding:9px 13px}}
+
+
+/* ROW.GG RC wallet on the Offers page */
+.rc-wallet-card{display:flex;align-items:center;gap:13px;max-width:390px;margin-top:22px;padding:13px 15px;border:1px solid #a18aff55;border-radius:14px;background:linear-gradient(110deg,#8062e52b,#334b9b2b);box-shadow:0 10px 28px #0002}
+.rc-wallet-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#a58aff,#596fe0);color:#fff;font-size:25px;box-shadow:0 5px 18px #8266ff55}
+.rc-wallet-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.rc-wallet-copy>span{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#c3b8ff}
+.rc-wallet-copy strong{font:700 22px "Space Grotesk";color:#fff;line-height:1.2}
+.rc-wallet-copy small{font-size:10px;color:#aeb5ca}
+.rc-wallet-label{align-self:flex-start;padding:6px 8px;border-radius:7px;background:#ffffff12;border:1px solid #ffffff20;color:#d9d1ff;font-size:8px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+.offer-provider-card{cursor:default}
+.offer-provider-card:hover{transform:translateY(-3px)}
+@media(max-width:600px){.rc-wallet-card{max-width:none}.rc-wallet-copy strong{font-size:20px}.rc-wallet-label{font-size:7px}}
