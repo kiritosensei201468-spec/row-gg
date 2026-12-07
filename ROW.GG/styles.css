@@ -1335,7 +1335,7 @@ header>nav{flex:1;justify-content:flex-end}
 .offer-provider-action span{font-size:15px}
 .offer-torox{background:linear-gradient(130deg,#9b70ef,#5933b9)}
 .offer-lootably{background:linear-gradient(130deg,#ffb0a5,#e9a54c);color:#2b1831}
-.offer-lootably .offer-provider-kind,.offer-lootably .offer-provider-card h3{color:#2b1831}
+.offer-lootably .offer-provider-kind,.offer-lootably h3{color:#2b1831}
 .offer-ayet{background:linear-gradient(130deg,#f07c3e,#bd4d29)}
 .offer-timewall{background:linear-gradient(130deg,#35b88b,#168c79)}
 .offer-cpx{background:linear-gradient(130deg,#497ce9,#4956ce)}
@@ -1344,6 +1344,6 @@ header>nav{flex:1;justify-content:flex-end}
 .offer-youtube{background:linear-gradient(130deg,#ffaaa2,#ed777b)}
 .offer-instagram{background:linear-gradient(130deg,#e9b5ef,#b77de1)}
 .offer-discord{background:linear-gradient(130deg,#7960e9,#3e5b9f)}
-.offer-prime .offer-provider-kind,.offer-polltastic .offer-provider-kind{color:#382d67}
+.offer-prime .offer-provider-kind,.offer-prime h3,.offer-polltastic .offer-provider-kind,.offer-polltastic h3{color:#382d67}
 @media(max-width:900px){.offers-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.offers-intro{grid-template-columns:1fr .55fr;padding:27px}.offers-hero-art{transform:scale(.85)}}
 @media(max-width:600px){.offers-intro{grid-template-columns:1fr;padding:23px 19px}.offers-hero-art{height:125px;transform:scale(.78);margin-top:-8px}.offers-section-heading{align-items:flex-start;flex-direction:column}.offers-grid,.offers-grid-three{grid-template-columns:1fr}.offer-provider-card{min-height:190px}.offer-brand-mark{height:58px}.offers-notice{padding:13px}.offers-page .arcade-tabs a{padding:9px 13px}}
