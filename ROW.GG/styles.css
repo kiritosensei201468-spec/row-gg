@@ -1292,3 +1292,58 @@ header>nav{flex:1;justify-content:flex-end}
 .rocket-lanes{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}.rocket-lane{height:54px;background:#171a29;color:#b9b6c9;cursor:pointer}.rocket-lane.active{border:1px solid #a58aff;background:#33264f;color:#fff}.crash-launch{display:block;min-width:190px;margin:12px auto}
 .arcade-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.arcade-product-card{overflow:hidden;border:1px solid #ffffff1c;border-radius:17px;background:linear-gradient(145deg,#191c2b,#10121a)}.arcade-product-art{min-height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}.arcade-product-art span{font-size:42px;color:#e6d9ff}.arcade-product-art b{font:800 24px "Space Grotesk";letter-spacing:4px;color:#fff}.arcade-product-art small{font-size:9px;letter-spacing:2px;color:#c4b5ed}.scratch-product-art{background:repeating-linear-gradient(135deg,#302744,#302744 10px,#28213a 10px,#28213a 20px)}.mystery-product-art{background:linear-gradient(135deg,#1d2c48,#251d3b)}.arcade-product-info{padding:20px}.arcade-product-info h3{margin:8px 0;font:700 21px "Space Grotesk"}.arcade-product-info p{min-height:60px;color:#aaaec1;font-size:12px;line-height:1.7}.arcade-product-info button{margin-top:8px}
 @media(max-width:700px){.mine-game-layout,.crash-game-layout{grid-template-columns:1fr}.arcade-shop-grid{grid-template-columns:1fr}.arcade-control-panel{display:grid;grid-template-columns:1fr 1fr}.arcade-control-panel>p{grid-column:1/-1}.arcade-page-top{justify-content:center}.arcade-tabs{width:100%}.arcade-tabs a{flex:1;text-align:center}.arcade-product-info p{min-height:0}}
+
+
+/* ROW.GG offers hub */
+.offers-page{padding-top:28px}
+.offers-page .arcade-page-top{margin-bottom:24px}
+.offers-page .arcade-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.offers-page .arcade-tabs a{padding:10px 18px;border:1px solid #ffffff16;border-radius:10px;color:#aeb4c8;font-size:13px;font-weight:800;background:#121725}
+.offers-page .arcade-tabs a.active{color:#fff;background:linear-gradient(110deg,#795ce2,#526fe0);border-color:#9a86ff88;box-shadow:0 7px 24px #745be533}
+.offers-intro{display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:30px;padding:35px 34px;margin-bottom:26px;border:1px solid #ffffff18;border-radius:22px;background:radial-gradient(ellipse at 85% 15%,#795ce333,transparent 38%),linear-gradient(135deg,#171d32,#101522 70%);overflow:hidden;position:relative}
+.offers-intro h1{font:700 clamp(38px,5vw,58px)/1.04 "Space Grotesk";letter-spacing:-2.5px;margin:15px 0}
+.offers-intro p{max-width:590px;font-size:14px}
+.offers-hero-art{height:190px;position:relative;display:grid;place-items:center}
+.offers-orbit{position:absolute;width:180px;height:180px;border:1px solid #a58aff55;border-radius:50%;box-shadow:0 0 45px #8064ff22,inset 0 0 35px #8064ff18}
+.offers-orbit:before,.offers-orbit:after{content:"";position:absolute;inset:18px;border:1px dashed #9e8aff66;border-radius:50%;transform:rotateX(65deg) rotate(25deg)}
+.offers-orbit:after{transform:rotateY(65deg) rotate(-25deg)}
+.offers-hero-core{width:88px;height:88px;border-radius:25px;display:grid;place-items:center;font-size:46px;color:#fff;background:linear-gradient(145deg,#a68aff,#536de0);box-shadow:0 15px 50px #8064ff66;transform:rotate(-8deg);animation:offers-float 4s ease-in-out infinite}
+.offers-float{position:absolute;padding:9px 13px;border:1px solid #ffffff25;border-radius:12px;background:#202741;color:#d9d0ff;font-size:12px;font-weight:900;box-shadow:0 12px 30px #0005}
+.offers-float-one{top:20px;right:8%}.offers-float-two{bottom:20px;left:8%;font-size:20px}
+@keyframes offers-float{50%{transform:translateY(-8px) rotate(4deg)}}
+.offers-notice{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin:0 0 34px;border:1px solid #8b78ff44;border-radius:14px;background:linear-gradient(110deg,#7962dc1b,#3e57951b)}
+.offers-notice-icon{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:#8972ff2b;color:#c8baff;font-weight:900}
+.offers-notice strong{font-size:13px}.offers-notice p{font-size:12px;margin:4px 0 0;line-height:1.55}
+.offers-category{margin:34px 0 40px}
+.offers-section-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:17px}
+.offers-section-heading h2{font:700 27px "Space Grotesk";margin:7px 0 3px}
+.offers-section-heading p{font-size:12px;margin:0}
+.offers-count{font-size:10px;letter-spacing:1px;font-weight:900;color:#aeb4c8;padding:8px 11px;border:1px solid #ffffff16;border-radius:9px;background:#151a28;white-space:nowrap}
+.offers-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.offers-grid-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.offer-provider-card{min-width:0;min-height:218px;position:relative;overflow:hidden;border:1px solid #ffffff1c;border-radius:17px;padding:15px;background:linear-gradient(145deg,#202943,#151b2b);transition:transform .22s,border-color .22s,box-shadow .22s}
+.offer-provider-card:before{content:"";position:absolute;width:170px;height:170px;right:-65px;top:-85px;border-radius:50%;background:#ffffff18;filter:blur(2px)}
+.offer-provider-card:hover{transform:translateY(-5px);border-color:#b4a1ff88;box-shadow:0 18px 38px #0005}
+.offer-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;position:relative}
+.offer-provider-kind{font-size:9px;letter-spacing:1px;font-weight:900;color:#ffffffc9}
+.offer-status{font-size:8px;letter-spacing:.5px;font-weight:900;padding:5px 7px;border-radius:6px;background:#10152399;color:#e4dcff;border:1px solid #ffffff20;white-space:nowrap}
+.offer-brand-mark{height:76px;display:flex;align-items:center;justify-content:center;font:800 30px "Space Grotesk";letter-spacing:-1px;color:white;text-shadow:0 4px 20px #0002;position:relative}
+.offer-provider-card h3{font:700 16px "Space Grotesk";margin:0 0 4px;position:relative}
+.offer-provider-card p{font-size:11px;line-height:1.5;min-height:34px;margin:0 0 12px;position:relative;color:#e0e3efc9}
+.offer-provider-action{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border:1px solid #ffffff35;border-radius:9px;background:#101522b8;color:#fff;font-size:11px;font-weight:800;position:relative;transition:background .2s}
+.offer-provider-action:hover{background:#101522ee}
+.offer-provider-action span{font-size:15px}
+.offer-torox{background:linear-gradient(130deg,#9b70ef,#5933b9)}
+.offer-lootably{background:linear-gradient(130deg,#ffb0a5,#e9a54c);color:#2b1831}
+.offer-lootably .offer-provider-kind,.offer-lootably h3{color:#2b1831}
+.offer-ayet{background:linear-gradient(130deg,#f07c3e,#bd4d29)}
+.offer-timewall{background:linear-gradient(130deg,#35b88b,#168c79)}
+.offer-cpx{background:linear-gradient(130deg,#497ce9,#4956ce)}
+.offer-prime{background:linear-gradient(130deg,#b6c0ff,#7b8be7);color:#172c7d}
+.offer-polltastic{background:linear-gradient(130deg,#f5b7d9,#d9c8e7);color:#5e3158}
+.offer-youtube{background:linear-gradient(130deg,#ffaaa2,#ed777b)}
+.offer-instagram{background:linear-gradient(130deg,#e9b5ef,#b77de1)}
+.offer-discord{background:linear-gradient(130deg,#7960e9,#3e5b9f)}
+.offer-prime .offer-provider-kind,.offer-prime h3,.offer-polltastic .offer-provider-kind,.offer-polltastic h3{color:#382d67}
+@media(max-width:900px){.offers-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.offers-intro{grid-template-columns:1fr .55fr;padding:27px}.offers-hero-art{transform:scale(.85)}}
+@media(max-width:600px){.offers-intro{grid-template-columns:1fr;padding:23px 19px}.offers-hero-art{height:125px;transform:scale(.78);margin-top:-8px}.offers-section-heading{align-items:flex-start;flex-direction:column}.offers-grid,.offers-grid-three{grid-template-columns:1fr}.offer-provider-card{min-height:190px}.offer-brand-mark{height:58px}.offers-notice{padding:13px}.offers-page .arcade-tabs a{padding:9px 13px}}
