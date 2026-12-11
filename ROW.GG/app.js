@@ -717,8 +717,8 @@ async function render() {
   } else if (detailPage) {
     await detail(p.split("/").pop(), robloxCatalog ? "/Roblox/products" : "/products", robloxCatalog ? robloxProducts : products);
   } else if (lower === "/minigames") {
-    app.innerHTML = offersPage();
-    initOffers();
+    app.innerHTML = window.ROWQuests.page();
+    window.ROWQuests.init();
   } else if (lower === "/minigames/shop") {
     app.innerHTML = arcadeShopPage();
     initArcadeShop();
