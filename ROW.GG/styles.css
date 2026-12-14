@@ -1360,3 +1360,49 @@ header>nav{flex:1;justify-content:flex-end}
 .offer-provider-card{cursor:default}
 .offer-provider-card:hover{transform:translateY(-3px)}
 @media(max-width:600px){.rc-wallet-card{max-width:none}.rc-wallet-copy strong{font-size:20px}.rc-wallet-label{font-size:7px}}
+
+
+/* ROW.GG custom quest board */
+.quest-page .offers-intro{margin-bottom:22px}
+.quest-summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 17px;margin:0 0 15px;border:1px solid #ffffff1c;border-radius:12px;background:#141a2a;color:#e6e3f3;font-size:12px}
+.quest-summary span{color:#aeb4c8}
+.quest-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
+.quest-filter{padding:9px 13px;border:1px solid #ffffff20;border-radius:9px;background:#141827;color:#b7bbce;font-size:10px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.quest-filter.active{background:linear-gradient(110deg,#795ce2,#526fe0);border-color:#9a86ff88;color:#fff}
+.quest-category{margin:28px 0 35px}
+.quest-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.quest-section-head h2{font:700 25px "Space Grotesk";margin:6px 0 0}
+.quest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.quest-card{min-width:0;padding:16px;border:1px solid #ffffff1c;border-radius:15px;background:linear-gradient(145deg,#1c2235,#111522);transition:transform .2s,border-color .2s}
+.quest-card:hover{transform:translateY(-3px);border-color:#a58aff66}
+.quest-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.quest-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#8064ff24;color:#d9ceff;font-size:19px}
+.quest-verification{font-size:8px;font-weight:800;color:#aeb4c8;padding:5px 7px;border:1px solid #ffffff18;border-radius:6px}
+.quest-card h3{font:700 15px "Space Grotesk";margin:14px 0 5px;color:#f4f1ff}
+.quest-card p{min-height:38px;margin:0;color:#aeb4c8;font-size:11px;line-height:1.55}
+.quest-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid #ffffff13}
+.quest-reward{font:700 14px "Space Grotesk";color:#d7c5ff}
+.quest-locked{font-size:8px;color:#9299ad;text-align:right}
+.quest-notice{margin-top:30px}
+@media(max-width:850px){.quest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.quest-grid{grid-template-columns:1fr}.quest-summary{align-items:flex-start;flex-direction:column}.quest-filter-row{gap:6px}.quest-filter{flex:1 0 28%;padding:9px 7px}.quest-card p{min-height:0}}
+
+
+/* Live ROCLIPS quest progress and device pairing */
+.quest-progress{height:6px;margin-top:14px;overflow:hidden;border-radius:99px;background:#ffffff12}
+.quest-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8d65f5,#55a5f4);transition:width .25s ease}
+.quest-progress-label{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#939bb1;font-size:9px;font-weight:800;letter-spacing:.35px}
+.quest-connect-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:22px 0;padding:19px;border:1px solid #ffffff1b;border-radius:15px;background:linear-gradient(145deg,#1b2134,#111522)}
+.quest-connect-panel h2{margin:5px 0;font:700 21px "Space Grotesk";color:#f4f1ff}
+.quest-connect-panel p{margin:5px 0 0;color:#aeb4c8;font-size:11px;line-height:1.6}
+.quest-pair-code{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:13px;border:1px solid #9a86ff55;border-radius:10px;background:#8064ff12}
+.quest-pair-code>span{width:100%;font-size:9px;font-weight:900;letter-spacing:.8px;color:#bdb0ff}
+.quest-pair-code strong{font:700 24px "Space Grotesk";letter-spacing:4px;color:#fff}
+.quest-pair-code small{flex-basis:100%;color:#aeb4c8;font-size:10px}
+.quest-copy-code,.quest-device button{border:1px solid #ffffff22;border-radius:7px;padding:7px 10px;background:#ffffff0b;color:#e9e5ff;font-size:10px;font-weight:800;cursor:pointer}
+.quest-devices{grid-column:1/-1;display:grid;gap:8px}
+.quest-devices>strong{font-size:9px;letter-spacing:.8px;color:#bdb4d8}
+.quest-device{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff15;border-radius:9px;color:#e8e5f5;font-size:11px}
+.quest-device-empty,.quest-loading{grid-column:1/-1;color:#aeb4c8;font-size:11px}
+.quest-device button{color:#ffb5c0;border-color:#ff71852b}
+@media(max-width:560px){.quest-connect-panel{grid-template-columns:1fr}.quest-connect-panel>.mini-primary{width:100%}.quest-pair-code strong{font-size:20px}}

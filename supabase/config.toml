@@ -2,3 +2,6 @@ project_id = "enrpidtrrbhmsqszpwbs"
 
 [functions.rowgg-security]
 verify_jwt = false
+
+[functions.roclips-quests]
+verify_jwt = false
