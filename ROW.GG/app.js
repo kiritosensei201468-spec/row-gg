@@ -90,7 +90,6 @@ const ROW_QUESTS = [
     ["weekly-ten","Weekly explorer","Complete 10 quests this week.",10,"Progress"],
     ["weekly-twenty","Weekly champion","Complete 20 quests this week.",18,"Progress"],
     ["weekly-clip-days","Clip creator","Use ROCLIPS on 3 different days.",8,"App verification"],
-    ["weekly-screens","Screenshot streak","Submit 5 different, eligible screenshots.",8,"Manual review"]
   ]},
   {group:"ONE-TIME",icon:"✦",items:[
     ["profile-complete","Complete your profile","Add a ROW.GG username to your profile.",3,"Automatic"],
@@ -98,13 +97,6 @@ const ROW_QUESTS = [
     ["discord-connect","Connect Discord","Optionally link your Discord account.",2,"Automatic"],
     ["first-review","First review","Publish your first product review.",4,"Manual review"],
     ["first-clip","First clip","Export your first clip with ROCLIPS.",4,"App verification"],
-    ["five-screens","Screenshot set","Submit 5 different screenshots that follow the quest rules.",7,"Manual review"]
-  ]},
-  {group:"SCREENSHOTS",icon:"▧",items:[
-    ["screen-one","One screenshot","Submit one eligible screenshot.",1,"Manual review"],
-    ["screen-three","Three screenshots","Submit 3 different eligible screenshots.",3,"Manual review"],
-    ["screen-five","Five screenshots","Submit 5 different eligible screenshots.",5,"Manual review"],
-    ["screen-ten","Ten screenshots","Submit 10 different eligible screenshots.",9,"Manual review"]
   ]},
   {group:"ROCLIPS",icon:"▶",items:[
     ["clip-open","Open ROCLIPS","Launch ROCLIPS while signed in.",1,"App verification"],
@@ -123,13 +115,13 @@ const ROW_QUESTS = [
 ];
 let activeQuestGroup="ALL";
 function offersPage(){
- const groups=["ALL","DAILY","WEEKLY","ONE-TIME","SCREENSHOTS","ROCLIPS","ROW.GG"];
+ const groups=["ALL","DAILY","WEEKLY","ONE-TIME","ROCLIPS","ROW.GG"];
  const visible=activeQuestGroup==="ALL"?ROW_QUESTS:ROW_QUESTS.filter(g=>g.group===activeQuestGroup);
  const questCount=ROW_QUESTS.reduce((n,g)=>n+g.items.length,0);
  const tabs='<div class="arcade-tabs"><a href="/Minigames">Quests</a><a href="/Minigames/shop">Shop</a></div>';
  const filters=groups.map(g=>'<button type="button" class="quest-filter '+(g===activeQuestGroup?'active':'')+'" data-quest-filter="'+g+'">'+g+'</button>').join("");
  const sections=visible.map(group=>'<section class="quest-category"><div class="quest-section-head"><div><div class="eyebrow">'+group.icon+' ROW.GG QUESTS</div><h2>'+group.group+'</h2></div><span class="offers-count">'+group.items.length+' QUESTS</span></div><div class="quest-grid">'+group.items.map(q=>'<article class="quest-card"><div class="quest-card-top"><span class="quest-icon">'+group.icon+'</span><span class="quest-verification">'+q[4]+'</span></div><h3>'+q[1]+'</h3><p>'+q[2]+'</p><div class="quest-card-foot"><span class="quest-reward">◈ '+q[3]+' RC</span><span class="quest-locked">Verification setup</span></div></article>').join("")+'</div></section>').join("");
- return '<section class="catalog minigames-page offers-page quest-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div><h1>Complete quests.<br><span class="gradient">Earn RC.</span></h1><p>Small rewards for useful actions across ROW.GG and ROCLIPS. New quests will rotate in over time.</p><div class="minigames-hero-tags"><span>DAILY</span><span>WEEKLY</span><span>ONE-TIME</span><span>ROCLIPS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div><div class="quest-summary"><strong>'+questCount+' quests planned</strong><span>Rewards range from 1–18 RC</span></div><div class="quest-filter-row">'+filters+'</div>'+sections+'<div class="offers-notice quest-notice"><span class="offers-notice-icon">ⓘ</span><div><strong>Quest verification is being connected</strong><p>These are the planned quests and reward values. RC is not awarded by clicking a browser button: screenshot submissions, ROCLIPS activity, daily limits and wallet credits must be verified securely on the server before quests can go live. Never submit screenshots containing passwords, private chats, payment details or other personal information.</p></div></div></section>';
+ return '<section class="catalog minigames-page offers-page quest-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div><h1>Complete quests.<br><span class="gradient">Earn RC.</span></h1><p>Small rewards for useful actions across ROW.GG and ROCLIPS. New quests will rotate in over time.</p><div class="minigames-hero-tags"><span>DAILY</span><span>WEEKLY</span><span>ONE-TIME</span><span>ROCLIPS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div><div class="quest-summary"><strong>'+questCount+' quests planned</strong><span>Rewards range from 1–18 RC</span></div><div class="quest-filter-row">'+filters+'</div>'+sections+'<div class="offers-notice quest-notice"><span class="offers-notice-icon">ⓘ</span><div><strong>Quest verification is being connected</strong><p>These are the planned quests and reward values. RC is not awarded by clicking a browser button: ROCLIPS activity, daily limits and wallet credits must be verified securely on the server before quests can go live. ROCLIPS activity is validated by the app and server before rewards are issued.</p></div></div></section>';
 }
 function initOffers(){
  loadWalletBalance();
