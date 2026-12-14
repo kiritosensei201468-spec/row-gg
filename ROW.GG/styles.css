@@ -1386,3 +1386,23 @@ header>nav{flex:1;justify-content:flex-end}
 .quest-notice{margin-top:30px}
 @media(max-width:850px){.quest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.quest-grid{grid-template-columns:1fr}.quest-summary{align-items:flex-start;flex-direction:column}.quest-filter-row{gap:6px}.quest-filter{flex:1 0 28%;padding:9px 7px}.quest-card p{min-height:0}}
+
+
+/* Live ROCLIPS quest progress and device pairing */
+.quest-progress{height:6px;margin-top:14px;overflow:hidden;border-radius:99px;background:#ffffff12}
+.quest-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8d65f5,#55a5f4);transition:width .25s ease}
+.quest-progress-label{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#939bb1;font-size:9px;font-weight:800;letter-spacing:.35px}
+.quest-connect-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:22px 0;padding:19px;border:1px solid #ffffff1b;border-radius:15px;background:linear-gradient(145deg,#1b2134,#111522)}
+.quest-connect-panel h2{margin:5px 0;font:700 21px "Space Grotesk";color:#f4f1ff}
+.quest-connect-panel p{margin:5px 0 0;color:#aeb4c8;font-size:11px;line-height:1.6}
+.quest-pair-code{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:13px;border:1px solid #9a86ff55;border-radius:10px;background:#8064ff12}
+.quest-pair-code>span{width:100%;font-size:9px;font-weight:900;letter-spacing:.8px;color:#bdb0ff}
+.quest-pair-code strong{font:700 24px "Space Grotesk";letter-spacing:4px;color:#fff}
+.quest-pair-code small{flex-basis:100%;color:#aeb4c8;font-size:10px}
+.quest-copy-code,.quest-device button{border:1px solid #ffffff22;border-radius:7px;padding:7px 10px;background:#ffffff0b;color:#e9e5ff;font-size:10px;font-weight:800;cursor:pointer}
+.quest-devices{grid-column:1/-1;display:grid;gap:8px}
+.quest-devices>strong{font-size:9px;letter-spacing:.8px;color:#bdb4d8}
+.quest-device{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff15;border-radius:9px;color:#e8e5f5;font-size:11px}
+.quest-device-empty,.quest-loading{grid-column:1/-1;color:#aeb4c8;font-size:11px}
+.quest-device button{color:#ffb5c0;border-color:#ff71852b}
+@media(max-width:560px){.quest-connect-panel{grid-template-columns:1fr}.quest-connect-panel>.mini-primary{width:100%}.quest-pair-code strong{font-size:20px}}
