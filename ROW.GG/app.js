@@ -78,12 +78,69 @@ async function loadWalletBalance(){
  if(value)value.textContent=rcBalance.toLocaleString()+" RC";
 }
 
+const ROW_QUESTS = [
+  {group:"DAILY",icon:"☀",items:[
+    ["daily-login","Daily check-in","Visit ROW.GG while signed in.",2,"Automatic"],
+    ["daily-pages","Explorer","Visit 3 different ROW.GG pages.",2,"Automatic"],
+    ["daily-two","Quest starter","Complete any 2 available quests.",3,"Progress"],
+    ["daily-five","Daily grinder","Complete any 5 available quests.",5,"Progress"],
+    ["daily-review","Share feedback","Leave one useful product review.",3,"Manual review"]
+  ]},
+  {group:"WEEKLY",icon:"⚡",items:[
+    ["weekly-ten","Weekly explorer","Complete 10 quests this week.",10,"Progress"],
+    ["weekly-twenty","Weekly champion","Complete 20 quests this week.",18,"Progress"],
+    ["weekly-clip-days","Clip creator","Use ROCLIPS on 3 different days.",8,"App verification"],
+    ["weekly-screens","Screenshot streak","Submit 5 different, eligible screenshots.",8,"Manual review"]
+  ]},
+  {group:"ONE-TIME",icon:"✦",items:[
+    ["profile-complete","Complete your profile","Add a ROW.GG username to your profile.",3,"Automatic"],
+    ["roblox-connect","Connect Roblox","Link your Roblox account in settings.",4,"Automatic"],
+    ["discord-connect","Connect Discord","Optionally link your Discord account.",2,"Automatic"],
+    ["first-review","First review","Publish your first product review.",4,"Manual review"],
+    ["first-clip","First clip","Export your first clip with ROCLIPS.",4,"App verification"],
+    ["five-screens","Screenshot set","Submit 5 different screenshots that follow the quest rules.",7,"Manual review"]
+  ]},
+  {group:"SCREENSHOTS",icon:"▧",items:[
+    ["screen-one","One screenshot","Submit one eligible screenshot.",1,"Manual review"],
+    ["screen-three","Three screenshots","Submit 3 different eligible screenshots.",3,"Manual review"],
+    ["screen-five","Five screenshots","Submit 5 different eligible screenshots.",5,"Manual review"],
+    ["screen-ten","Ten screenshots","Submit 10 different eligible screenshots.",9,"Manual review"]
+  ]},
+  {group:"ROCLIPS",icon:"▶",items:[
+    ["clip-open","Open ROCLIPS","Launch ROCLIPS while signed in.",1,"App verification"],
+    ["clip-record","Record a clip","Record a clip of at least 15 seconds.",2,"App verification"],
+    ["clip-save","Save a clip","Save one recording in ROCLIPS.",2,"App verification"],
+    ["clip-export","Export a clip","Export one finished clip.",3,"App verification"],
+    ["clip-days","Creator routine","Use ROCLIPS on 5 different days.",7,"App verification"]
+  ]},
+  {group:"ROW.GG",icon:"◈",items:[
+    ["visit-products","Browse products","Explore the ROW.GG products page.",1,"Automatic"],
+    ["visit-games","Visit minigames","Open the ROW.GG minigames page.",1,"Automatic"],
+    ["visit-shop","Browse the shop","Visit the ROW.GG rewards shop.",1,"Automatic"],
+    ["visit-settings","Check settings","Open your account settings.",1,"Automatic"],
+    ["visit-discord","Community link","Open the official ROW.GG Discord invite.",1,"Link check"]
+  ]}
+];
+let activeQuestGroup="ALL";
 function offersPage(){
- const tabs='<div class="arcade-tabs"><a class="active" href="/Minigames">Offers</a><a href="/Minigames/shop">Shop</a></div>';
- const card=(name,kind,mark,desc,cls)=>'<article class="offer-provider-card '+cls+'"><div class="offer-card-top"><span class="offer-provider-kind">'+kind+'</span><span class="offer-status">COMING SOON</span></div><div class="offer-brand-mark">'+mark+'</div><h3>'+name+'</h3><p>'+desc+'</p></article>';
- return '<section class="catalog minigames-page offers-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div><h1>Earn rewards.<br><span class="gradient">Your way.</span></h1><p>Explore offerwalls, surveys and social tasks. Complete eligible activities to earn ROW.GG rewards.</p><div class="minigames-hero-tags"><span>OFFERWALLS</span><span>SURVEYS</span><span>SOCIAL TASKS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div><div class="offers-notice"><span class="offers-notice-icon">ⓘ</span><div><strong>Offer providers are being prepared</strong><p>Offerwalls may include sponsored app activities and milestones. Surveys are optional research questionnaires with eligibility requirements. Social tasks may include community follows or subscriptions. Provider availability and rewards will be shown only after verified integrations are enabled.</p></div></div><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">DISCOVER & EARN</div><h2>Offerwalls</h2><p>Sponsored activities, app offers and eligible milestones.</p></div><span class="offers-count">04 PROVIDERS</span></div><div class="offers-grid">'+card("TOROX","OFFERWALL","T","Explore sponsored activities and partner offers.","offer-torox")+card("lootably","OFFERWALL","✦","Browse partner campaigns and eligible activities.","offer-lootably")+card("ayeT-Studios","OFFERWALL","AY","Discover mobile and web offer campaigns.","offer-ayet")+card("timewall","OFFERWALL","time","Explore partner tasks and timed activities.","offer-timewall")+'</div></section><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">SHARE YOUR OPINION</div><h2>Surveys</h2><p>Research questionnaires; each survey has its own eligibility rules.</p></div><span class="offers-count">03 PROVIDERS</span></div><div class="offers-grid offers-grid-three">'+card("CPX RESEARCH","SURVEYS","◒","Answer research surveys when you meet the study requirements.","offer-cpx")+card("Prime Surveys","SURVEYS","P","Participate in available market research questionnaires.","offer-prime")+card("polltastic","SURVEYS","✓","Share feedback through survey opportunities.","offer-polltastic")+'</div></section><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">COMMUNITY TASKS</div><h2>Socials</h2><p>Community activities from ROW.GG social channels.</p></div><span class="offers-count">03 TASKS</span></div><div class="offers-grid offers-grid-three">'+card("YouTube","SOCIAL TASK","▶","Community video and channel activities.","offer-youtube")+card("Instagram","SOCIAL TASK","◎","Community updates and social activities.","offer-instagram")+card("Discord","SOCIAL TASK","◉","ROW.GG community activities and announcements.","offer-discord")+'</div></section><p class="minigames-footnote">Live offers, completion verification and RC payouts are not active until provider integrations are configured and tested.</p></section>';
+ const groups=["ALL","DAILY","WEEKLY","ONE-TIME","SCREENSHOTS","ROCLIPS","ROW.GG"];
+ const visible=activeQuestGroup==="ALL"?ROW_QUESTS:ROW_QUESTS.filter(g=>g.group===activeQuestGroup);
+ const questCount=ROW_QUESTS.reduce((n,g)=>n+g.items.length,0);
+ const tabs='<div class="arcade-tabs"><a href="/Minigames">Quests</a><a href="/Minigames/shop">Shop</a></div>';
+ const filters=groups.map(g=>'<button type="button" class="quest-filter '+(g===activeQuestGroup?'active':'')+'" data-quest-filter="'+g+'">'+g+'</button>').join("");
+ const sections=visible.map(group=>'<section class="quest-category"><div class="quest-section-head"><div><div class="eyebrow">'+group.icon+' ROW.GG QUESTS</div><h2>'+group.group+'</h2></div><span class="offers-count">'+group.items.length+' QUESTS</span></div><div class="quest-grid">'+group.items.map(q=>'<article class="quest-card"><div class="quest-card-top"><span class="quest-icon">'+group.icon+'</span><span class="quest-verification">'+q[4]+'</span></div><h3>'+q[1]+'</h3><p>'+q[2]+'</p><div class="quest-card-foot"><span class="quest-reward">◈ '+q[3]+' RC</span><span class="quest-locked">Verification setup</span></div></article>').join("")+'</div></section>').join("");
+ return '<section class="catalog minigames-page offers-page quest-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div><h1>Complete quests.<br><span class="gradient">Earn RC.</span></h1><p>Small rewards for useful actions across ROW.GG and ROCLIPS. New quests will rotate in over time.</p><div class="minigames-hero-tags"><span>DAILY</span><span>WEEKLY</span><span>ONE-TIME</span><span>ROCLIPS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div><div class="quest-summary"><strong>'+questCount+' quests planned</strong><span>Rewards range from 1–18 RC</span></div><div class="quest-filter-row">'+filters+'</div>'+sections+'<div class="offers-notice quest-notice"><span class="offers-notice-icon">ⓘ</span><div><strong>Quest verification is being connected</strong><p>These are the planned quests and reward values. RC is not awarded by clicking a browser button: screenshot submissions, ROCLIPS activity, daily limits and wallet credits must be verified securely on the server before quests can go live. Never submit screenshots containing passwords, private chats, payment details or other personal information.</p></div></div></section>';
 }
-function initOffers(){loadWalletBalance()}
+function initOffers(){
+ loadWalletBalance();
+ document.querySelectorAll("[data-quest-filter]").forEach(button=>button.addEventListener("click",()=>{
+  activeQuestGroup=button.dataset.questFilter;
+  const y=window.scrollY;
+  app.innerHTML=offersPage();
+  initOffers();
+  window.scrollTo(0,y);
+ }));
+}
 
   function showLogoutModal() {
   if (document.querySelector("#logout-modal")) return;
