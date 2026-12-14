@@ -78,60 +78,190 @@ async function loadWalletBalance(){
  if(value)value.textContent=rcBalance.toLocaleString()+" RC";
 }
 
-const ROW_QUESTS = [
-  {group:"DAILY",icon:"☀",items:[
-    ["daily-login","Daily check-in","Visit ROW.GG while signed in.",2,"Automatic"],
-    ["daily-pages","Explorer","Visit 3 different ROW.GG pages.",2,"Automatic"],
-    ["daily-two","Quest starter","Complete any 2 available quests.",3,"Progress"],
-    ["daily-five","Daily grinder","Complete any 5 available quests.",5,"Progress"],
-    ["daily-review","Share feedback","Leave one useful product review.",3,"Manual review"]
-  ]},
-  {group:"WEEKLY",icon:"⚡",items:[
-    ["weekly-ten","Weekly explorer","Complete 10 quests this week.",10,"Progress"],
-    ["weekly-twenty","Weekly champion","Complete 20 quests this week.",18,"Progress"],
-    ["weekly-clip-days","Clip creator","Use ROCLIPS on 3 different days.",8,"App verification"],
-  ]},
-  {group:"ONE-TIME",icon:"✦",items:[
-    ["profile-complete","Complete your profile","Add a ROW.GG username to your profile.",3,"Automatic"],
-    ["roblox-connect","Connect Roblox","Link your Roblox account in settings.",4,"Automatic"],
-    ["discord-connect","Connect Discord","Optionally link your Discord account.",2,"Automatic"],
-    ["first-review","First review","Publish your first product review.",4,"Manual review"],
-    ["first-clip","First clip","Export your first clip with ROCLIPS.",4,"App verification"],
-  ]},
-  {group:"ROCLIPS",icon:"▶",items:[
-    ["clip-open","Open ROCLIPS","Launch ROCLIPS while signed in.",1,"App verification"],
-    ["clip-record","Record a clip","Record a clip of at least 15 seconds.",2,"App verification"],
-    ["clip-save","Save a clip","Save one recording in ROCLIPS.",2,"App verification"],
-    ["clip-export","Export a clip","Export one finished clip.",3,"App verification"],
-    ["clip-days","Creator routine","Use ROCLIPS on 5 different days.",7,"App verification"]
-  ]},
-  {group:"ROW.GG",icon:"◈",items:[
-    ["visit-products","Browse products","Explore the ROW.GG products page.",1,"Automatic"],
-    ["visit-games","Visit minigames","Open the ROW.GG minigames page.",1,"Automatic"],
-    ["visit-shop","Browse the shop","Visit the ROW.GG rewards shop.",1,"Automatic"],
-    ["visit-settings","Check settings","Open your account settings.",1,"Automatic"],
-    ["visit-discord","Community link","Open the official ROW.GG Discord invite.",1,"Link check"]
-  ]}
+let questRows = [];
+let questDevices = [];
+let questLoading = false;
+let questError = "";
+let activeQuestGroup = "ALL";
+let pairingCode = "";
+
+const QUEST_GROUPS = [
+  { group: "DAILY", icon: "☀" },
+  { group: "WEEKLY", icon: "⚡" },
+  { group: "ROCLIPS", icon: "▶" }
 ];
-let activeQuestGroup="ALL";
-function offersPage(){
- const groups=["ALL","DAILY","WEEKLY","ONE-TIME","ROCLIPS","ROW.GG"];
- const visible=activeQuestGroup==="ALL"?ROW_QUESTS:ROW_QUESTS.filter(g=>g.group===activeQuestGroup);
- const questCount=ROW_QUESTS.reduce((n,g)=>n+g.items.length,0);
- const tabs='<div class="arcade-tabs"><a href="/Minigames">Quests</a><a href="/Minigames/shop">Shop</a></div>';
- const filters=groups.map(g=>'<button type="button" class="quest-filter '+(g===activeQuestGroup?'active':'')+'" data-quest-filter="'+g+'">'+g+'</button>').join("");
- const sections=visible.map(group=>'<section class="quest-category"><div class="quest-section-head"><div><div class="eyebrow">'+group.icon+' ROW.GG QUESTS</div><h2>'+group.group+'</h2></div><span class="offers-count">'+group.items.length+' QUESTS</span></div><div class="quest-grid">'+group.items.map(q=>'<article class="quest-card"><div class="quest-card-top"><span class="quest-icon">'+group.icon+'</span><span class="quest-verification">'+q[4]+'</span></div><h3>'+q[1]+'</h3><p>'+q[2]+'</p><div class="quest-card-foot"><span class="quest-reward">◈ '+q[3]+' RC</span><span class="quest-locked">Verification setup</span></div></article>').join("")+'</div></section>').join("");
- return '<section class="catalog minigames-page offers-page quest-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div><h1>Complete quests.<br><span class="gradient">Earn RC.</span></h1><p>Small rewards for useful actions across ROW.GG and ROCLIPS. New quests will rotate in over time.</p><div class="minigames-hero-tags"><span>DAILY</span><span>WEEKLY</span><span>ONE-TIME</span><span>ROCLIPS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div><div class="quest-summary"><strong>'+questCount+' quests planned</strong><span>Rewards range from 1–18 RC</span></div><div class="quest-filter-row">'+filters+'</div>'+sections+'<div class="offers-notice quest-notice"><span class="offers-notice-icon">ⓘ</span><div><strong>Quest verification is being connected</strong><p>These are the planned quests and reward values. RC is not awarded by clicking a browser button: ROCLIPS activity, daily limits and wallet credits must be verified securely on the server before quests can go live. ROCLIPS activity is validated by the app and server before rewards are issued.</p></div></div></section>';
+
+function questStatus(q) {
+  if (q.claimed) return "REWARDED";
+  if (q.completed) return "COMPLETED";
+  return "IN PROGRESS";
 }
-function initOffers(){
- loadWalletBalance();
- document.querySelectorAll("[data-quest-filter]").forEach(button=>button.addEventListener("click",()=>{
-  activeQuestGroup=button.dataset.questFilter;
-  const y=window.scrollY;
-  app.innerHTML=offersPage();
-  initOffers();
-  window.scrollTo(0,y);
- }));
+
+function offersPage() {
+  const groups = ["ALL", "DAILY", "WEEKLY", "ROCLIPS"];
+  const visible = activeQuestGroup === "ALL"
+    ? QUEST_GROUPS
+    : QUEST_GROUPS.filter(g => g.group === activeQuestGroup);
+  const questCount = questRows.length;
+  const filters = groups.map(g =>
+    '<button type="button" class="quest-filter ' +
+    (g === activeQuestGroup ? 'active' : '') +
+    '" data-quest-filter="' + g + '">' + g + '</button>'
+  ).join("");
+
+  const sections = visible.map(group => {
+    const items = questRows.filter(q => q.category === group.group);
+    if (!items.length) return "";
+    return '<section class="quest-category"><div class="quest-section-head"><div>' +
+      '<div class="eyebrow">' + group.icon + ' ROW.GG QUESTS</div><h2>' + group.group +
+      '</h2></div><span class="offers-count">' + items.length + ' QUESTS</span></div>' +
+      '<div class="quest-grid">' + items.map(q => {
+        const progress = Math.max(0, Number(q.progress) || 0);
+        const target = Math.max(1, Number(q.target_count) || 1);
+        const percent = Math.min(100, Math.round(progress / target * 100));
+        return '<article class="quest-card"><div class="quest-card-top"><span class="quest-icon">' +
+          group.icon + '</span><span class="quest-verification">' + questStatus(q) +
+          '</span></div><h3>' + esc(q.title) + '</h3><p>' + esc(q.description) +
+          '</p><div class="quest-progress"><span style="width:' + percent +
+          '%"></span></div><div class="quest-progress-label"><span>' + progress + ' / ' +
+          target + '</span><span>' + (q.period === "daily" ? "DAILY" : q.period === "weekly" ? "WEEKLY" : "ONE-TIME") +
+          '</span></div><div class="quest-card-foot"><span class="quest-reward">◈ ' +
+          Number(q.reward_rc).toLocaleString() + ' RC</span><span class="quest-locked">' +
+          (q.claimed ? "Added to wallet" : q.completed ? "Processing reward" : "Server verified") +
+          '</span></div></article>';
+      }).join("") + '</div></section>';
+  }).join("");
+
+  const pairing = pairingCode
+    ? '<div class="quest-pair-code"><span>YOUR ONE-TIME CONNECTION CODE</span><strong>' +
+      esc(pairingCode) + '</strong><button type="button" class="quest-copy-code" id="quest-copy-code">Copy code</button>' +
+      '<small>Enter this code in ROCLIPS within 10 minutes. Keep it private.</small></div>'
+    : "";
+
+  const devices = questDevices.length
+    ? '<div class="quest-devices"><strong>CONNECTED ROCLIPS DEVICES</strong>' +
+      questDevices.map(d => '<div class="quest-device"><span>' + esc(d.device_name || "ROCLIPS PC") +
+      '</span><button type="button" data-revoke-device="' + esc(d.id) + '">Disconnect</button></div>').join("") +
+      '</div>'
+    : '<p class="quest-device-empty">No ROCLIPS PC is connected yet.</p>';
+
+  return '<section class="catalog minigames-page offers-page quest-page">' +
+    '<div class="arcade-page-top"><div class="arcade-tabs"><a class="active" href="/Minigames">Quests</a><a href="/Minigames/shop">Shop</a></div></div>' +
+    '<div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div>' +
+    '<h1>Complete quests.<br><span class="gradient">Earn RC.</span></h1>' +
+    '<p>Complete ROCLIPS activities to earn ROW Coins. Rewards are credited automatically after server verification.</p>' +
+    '<div class="minigames-hero-tags"><span>DAILY</span><span>WEEKLY</span><span>ONE-TIME</span></div>' +
+    '<div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">' +
+    (user ? "Loading..." : "Sign in to view") +
+    '</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div>' +
+    '<div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div>' +
+    '<span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div>' +
+    '<section class="quest-connect-panel"><div><div class="eyebrow">ROCLIPS LINK</div><h2>Connect your PC</h2>' +
+    '<p>Generate a one-time code here, then enter it in ROCLIPS to link your installation.</p></div>' +
+    '<button type="button" class="mini-primary" id="quest-create-code" ' + (!user ? "disabled" : "") +
+    '>Generate connection code</button>' + pairing + devices + '</section>' +
+    (questError ? '<div class="offers-notice"><strong>' + esc(questError) + '</strong></div>' : "") +
+    '<div class="quest-summary"><strong>' + (questLoading ? "Loading quests…" : questCount + " active quests") +
+    '</strong><span>RC rewards are paid automatically once</span></div>' +
+    '<div class="quest-filter-row">' + filters + '</div>' +
+    (questLoading ? '<p class="quest-loading">Loading your quest progress…</p>' :
+      sections || '<p class="quest-loading">No active ROCLIPS quests are available right now.</p>') +
+    '<div class="offers-notice quest-notice"><span class="offers-notice-icon">ⓘ</span><div>' +
+    '<strong>Automatic server-verified rewards</strong><p>ROCLIPS sends app-open and clip-saved events. Duplicate events and repeated rapid saves are rejected, and RC credits are recorded in your wallet transaction history. Local desktop activity is not tamper-proof, so these events are treated as abuse-resistant activity signals rather than perfect proof.</p>' +
+    '</div></div></section>';
+}
+
+function renderQuestPage() {
+  app.innerHTML = offersPage();
+  wireQuestControls();
+  loadWalletBalance();
+}
+
+function wireQuestControls() {
+  document.querySelectorAll("[data-quest-filter]").forEach(button => {
+    button.onclick = () => {
+      activeQuestGroup = button.dataset.questFilter;
+      renderQuestPage();
+    };
+  });
+
+  const createButton = document.querySelector("#quest-create-code");
+  if (createButton) createButton.onclick = async () => {
+    if (!sb || !user) { toast("Sign in to connect ROCLIPS."); return; }
+    createButton.disabled = true;
+    createButton.textContent = "Generating…";
+    const { data, error } = await sb.functions.invoke("roclips-quests", {
+      body: { action: "create_pairing_code" }
+    });
+    if (error || !data?.code) {
+      toast(data?.error || error?.message || "Could not create a connection code.");
+    } else {
+      pairingCode = data.code;
+      toast("Connection code created. It expires in 10 minutes.");
+      renderQuestPage();
+    }
+    if (document.querySelector("#quest-create-code")) {
+      const button = document.querySelector("#quest-create-code");
+      button.disabled = false;
+      button.textContent = "Generate new code";
+    }
+  };
+
+  const copyButton = document.querySelector("#quest-copy-code");
+  if (copyButton) copyButton.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pairingCode);
+      toast("Connection code copied.");
+    } catch {
+      toast("Select and copy the code manually.");
+    }
+  };
+
+  document.querySelectorAll("[data-revoke-device]").forEach(button => {
+    button.onclick = async () => {
+      if (!sb || !user) return;
+      button.disabled = true;
+      const { data, error } = await sb.functions.invoke("roclips-quests", {
+        body: { action: "revoke_device", device_id: button.dataset.revokeDevice }
+      });
+      if (error || data?.error) {
+        toast(data?.error || error?.message || "Could not disconnect device.");
+        button.disabled = false;
+        return;
+      }
+      questDevices = questDevices.filter(d => d.id !== button.dataset.revokeDevice);
+      toast("ROCLIPS device disconnected.");
+      renderQuestPage();
+    };
+  });
+}
+
+function initOffers() {
+  renderQuestPage();
+  const load = async () => {
+    if (!sb || !user) {
+      questRows = [];
+      questDevices = [];
+      questError = "Sign in to view quest progress and connect ROCLIPS.";
+      if (location.pathname.toLowerCase() === "/minigames") renderQuestPage();
+      return;
+    }
+    questLoading = true;
+    questError = "";
+    renderQuestPage();
+    const { data, error } = await sb.functions.invoke("roclips-quests", {
+      body: { action: "list_quests" }
+    });
+    questLoading = false;
+    if (error || data?.error) {
+      questError = data?.error || error?.message || "Could not load quests.";
+    } else {
+      questRows = Array.isArray(data?.quests) ? data.quests : [];
+      questDevices = Array.isArray(data?.devices) ? data.devices : [];
+    }
+    if (location.pathname.toLowerCase() === "/minigames") renderQuestPage();
+  };
+  load();
 }
 
   function showLogoutModal() {
