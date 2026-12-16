@@ -283,7 +283,7 @@ async function detail(slug,base="/products",items=products){
  const downloadIsPublic=PUBLIC_DOWNLOAD_BYPASS.has(p.slug);
  const downloadAction=(robloxLinked||downloadIsPublic)
   ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Download</a>`
-  : `<div class="download-locked"><b>🔒 Download locked</b><p>Link your Roblox account to unlock application downloads.</p><a class="btn ghost" href="/account/settings">Link Roblox account</a></div>`;
+  : `<div class="download-locked"><b>Download locked</b><p>Link your Roblox account to unlock application downloads.</p><a class="btn ghost" href="/account/settings">Link Roblox account</a></div>`;
  app.innerHTML=`<section class="detail"><div class="detailart reveal">
   <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.detailImage)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='${esc(p.image)}'"></div>
   <div class="detail-glow"></div>
