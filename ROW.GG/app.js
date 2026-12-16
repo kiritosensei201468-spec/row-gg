@@ -27,9 +27,22 @@ Designed for Roblox Web users, Madium Executor delivers fast injection, HWID see
   { slug:"gimp", name:"GIMP", desc:"Edit images and create graphics with a free image editor.", image:"images/gimp.svg", url:"https://www.gimp.org/downloads/" },
   { slug:"audacity", name:"Audacity", desc:"Record and edit audio for your projects.", image:"images/audacity.svg", url:"https://www.audacityteam.org/download/" },
   ...Array.from({length:5},(_,i)=>({slug:`app${i+9}`,name:`App ${i+9}`,desc:"Application details coming soon.",image:"images/app-placeholder.svg",url:"#"}))
-];
+].map(withIndependentProductImages);
 
-const robloxProducts = Array.from({length:13},(_,i)=>({slug:`app${i+1}`,name:`app${i+1}`,desc:"Roblox application details coming soon.",image:"images/app-placeholder.svg",url:"#"}));
+const robloxProducts = Array.from({length:13},(_,i)=>({slug:`app${i+1}`,name:`app${i+1}`,desc:"Roblox application details coming soon.",image:"images/app-placeholder.svg",url:"#"})).map(withIndependentProductImages);
+
+// Give every product its own optional image files. Upload only the images you want to replace
+// into images/products/ using these names: <slug>-card.png, <slug>-details.png, <slug>-logo.png.
+// If a file is not uploaded yet, the current product image is used automatically.
+function withIndependentProductImages(p){
+ const key=String(p.slug).toLowerCase();
+ return {
+  ...p,
+  cardImage:`images/products/${key}-card.png`,
+  detailImage:`images/products/${key}-details.png`,
+  logoImage:`images/products/${key}-logo.png`
+ };
+}
 
 // Apps in this set can be downloaded without connecting Roblox.
 // Keep it empty to require Roblox linking for every product.
@@ -189,12 +202,12 @@ function card(p,base=currentCatalogBase){
  return `<article class="card reveal" data-name="${esc(p.name.toLowerCase())}">
   <a class="card-art-link" href="${base}/${p.slug}" aria-label="Open ${esc(p.name)} details">
    <div class="art">
-    <img class="art-preview" src="${esc(p.cardImage || p.image)}" alt="${esc(p.name)}" loading="lazy">
+    <img class="art-preview" src="${esc(p.cardImage)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(p.image)}'">
     <span class="art-name">${esc(p.name)}</span><i class="art-arrow">↗</i>
     <div class="art-description" aria-hidden="true"><span class="art-description-label">ABOUT THIS PRODUCT</span><p>${esc(p.desc)}</p><span class="art-description-hint">Open details ↗</span></div>
    </div>
   </a>
-  <div class="card-meta"><span class="card-app-identity"><span class="card-logo-slot"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.logoImage || p.image)}" alt="${esc(p.name)} logo" loading="lazy" onerror="this.hidden=true"></span><span>APPLICATION</span></span><span class="available"><i></i> Available</span></div>
+  <div class="card-meta"><span class="card-app-identity"><span class="card-logo-slot"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.logoImage)}" alt="${esc(p.name)} logo" loading="lazy" onerror="this.onerror=null;this.src='${esc(p.image)}'"></span><span>APPLICATION</span></span><span class="available"><i></i> Available</span></div>
   <h3>${esc(p.name)}</h3><div class="cardfoot"><span>★ ${rating} <small>(${count})</small></span><a href="${base}/${p.slug}">Details ↗</a></div>
  </article>`;
 }
@@ -272,7 +285,7 @@ async function detail(slug,base="/products",items=products){
   ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Download</a>`
   : `<div class="download-locked"><b>🔒 Download locked</b><p>Link your Roblox account to unlock application downloads.</p><a class="btn ghost" href="/account/settings">Link Roblox account</a></div>`;
  app.innerHTML=`<section class="detail"><div class="detailart reveal">
-  <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.detailImage || p.image)}" alt="${esc(p.name)}" onerror="this.hidden=true"></div>
+  <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.detailImage)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='${esc(p.image)}'"></div>
   <div class="detail-glow"></div>
 </div><div class="detail-info reveal"><div class="eyebrow">ROW.GG / ${slug.toUpperCase()}</div><h1>${p.name}</h1><div class="detail-rating">★ ${avg} <span>(${reviews.length} reviews)</span></div><p>${p.desc}</p><div class="product-facts"><span><i></i> Available</span><span>Version 1.0.0</span></div><h2>Official website</h2><p>Continue to the publisher's official website for product information and downloads.</p>${downloadAction}</div>
  <section class="reviews reveal"><div class="reviews-heading"><div><div class="eyebrow">Community feedback</div><h2>Ratings & reviews</h2></div><span class="review-total">${reviews.length} reviews</span></div><form class="reviewform" id="reviewform">${dropdown("rating","★★★★★ 5 stars",[{value:"5",label:"★★★★★ 5 stars"},{value:"4",label:"★★★★☆ 4 stars"},{value:"3",label:"★★★☆☆ 3 stars"},{value:"2",label:"★★☆☆☆ 2 stars"},{value:"1",label:"★☆☆☆☆ 1 star"}],"rating-dropdown")}<textarea id="reviewtext" maxlength="2000" rows="2" placeholder="Share your experience…"></textarea><button class="btn">Post review ↗</button></form><div class="review-list">${reviews.map(r=>`<div class="review"><div class="review-top"><b>★ ${Number(r.rating)||0}/5</b><span>${esc(names[r.user_id]||"ROW.GG member")}</span></div><p>${esc(r.review_text||"No comment")}</p></div>`).join("")||'<p class="muted">No reviews yet. Be the first to share your experience.</p>'}</div></section></section>`;
