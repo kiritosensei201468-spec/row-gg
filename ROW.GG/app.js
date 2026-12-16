@@ -27,15 +27,15 @@ Designed for Roblox Web users, Madium Executor delivers fast injection, HWID see
   { slug:"gimp", name:"GIMP", desc:"Edit images and create graphics with a free image editor.", image:"images/gimp.svg", url:"https://www.gimp.org/downloads/" },
   { slug:"audacity", name:"Audacity", desc:"Record and edit audio for your projects.", image:"images/audacity.svg", url:"https://www.audacityteam.org/download/" },
   ...Array.from({length:5},(_,i)=>({slug:`app${i+9}`,name:`App ${i+9}`,desc:"Application details coming soon.",image:"images/app-placeholder.svg",url:"#"}))
-].map(withIndependentProductImages);
+].map(p=>withIndependentProductImages(p,"products"));
 
-const robloxProducts = Array.from({length:13},(_,i)=>({slug:`app${i+1}`,name:`app${i+1}`,desc:"Roblox application details coming soon.",image:"images/app-placeholder.svg",url:"#"})).map(withIndependentProductImages);
+const robloxProducts = Array.from({length:13},(_,i)=>({slug:`app${i+1}`,name:`app${i+1}`,desc:"Roblox application details coming soon.",image:"images/app-placeholder.svg",url:"#"})).map(p=>withIndependentProductImages(p,"roblox"));
 
 // Give every product its own optional image files. Upload only the images you want to replace
 // into images/products/ using these names: <slug>-card.png, <slug>-details.png, <slug>-logo.png.
 // If a file is not uploaded yet, the current product image is used automatically.
-function withIndependentProductImages(p){
- const key=String(p.slug).toLowerCase();
+function withIndependentProductImages(p,group="products"){
+ const key=group==="roblox" ? `roblox-${String(p.slug).toLowerCase()}` : String(p.slug).toLowerCase();
  return {
   ...p,
   cardImage:`images/products/${key}-card.png`,
