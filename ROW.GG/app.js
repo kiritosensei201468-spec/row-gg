@@ -13,6 +13,9 @@ const sb = window.supabase && C.key && !C.key.includes("PASTE_")
 const app=document.querySelector("#app"),nav=document.querySelector("#auth-nav"),toastEl=document.querySelector("#toast");
 let user=null,profile=null,channel=null,chatStarted=false,productRatings={},revealObserver=null,currentCatalogBase="/products",rcBalance=null;
 
+// Product images are independent. Add files under /images and set these paths per product:
+// cardImage = image on /products, logoImage = small APPLICATION icon, detailImage = product detail-page image.
+// If a field is omitted, the existing image property remains the fallback.
 const products = [
   { slug:"Madium", name:"Madium", desc:`Madium Executor is a Roblox Lua executor built for users who want reliable script execution, strong anti-detection tools, and high compatibility.
 Designed for Roblox Web users, Madium Executor delivers fast injection, HWID seed randomizer, emulator support, 99% UNC and 100% SUNC compatibility, along with frequent updates. Its clean interface makes script execution simple while giving experienced users the advanced tools they expect.`, image:"images/app1.png", url:"https://create.roblox.com/" },
@@ -186,12 +189,12 @@ function card(p,base=currentCatalogBase){
  return `<article class="card reveal" data-name="${esc(p.name.toLowerCase())}">
   <a class="card-art-link" href="${base}/${p.slug}" aria-label="Open ${esc(p.name)} details">
    <div class="art">
-    <img class="art-preview" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">
+    <img class="art-preview" src="${esc(p.cardImage || p.image)}" alt="${esc(p.name)}" loading="lazy">
     <span class="art-name">${esc(p.name)}</span><i class="art-arrow">↗</i>
     <div class="art-description" aria-hidden="true"><span class="art-description-label">ABOUT THIS PRODUCT</span><p>${esc(p.desc)}</p><span class="art-description-hint">Open details ↗</span></div>
    </div>
   </a>
-  <div class="card-meta"><span class="card-app-identity"><span class="card-logo-slot"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.image)}" alt="${esc(p.name)} logo" loading="lazy" onerror="this.hidden=true"></span><span>APPLICATION</span></span><span class="available"><i></i> Available</span></div>
+  <div class="card-meta"><span class="card-app-identity"><span class="card-logo-slot"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.logoImage || p.image)}" alt="${esc(p.name)} logo" loading="lazy" onerror="this.hidden=true"></span><span>APPLICATION</span></span><span class="available"><i></i> Available</span></div>
   <h3>${esc(p.name)}</h3><div class="cardfoot"><span>★ ${rating} <small>(${count})</small></span><a href="${base}/${p.slug}">Details ↗</a></div>
  </article>`;
 }
@@ -269,7 +272,7 @@ async function detail(slug,base="/products",items=products){
   ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Download</a>`
   : `<div class="download-locked"><b>🔒 Download locked</b><p>Link your Roblox account to unlock application downloads.</p><a class="btn ghost" href="/account/settings">Link Roblox account</a></div>`;
  app.innerHTML=`<section class="detail"><div class="detailart reveal">
-  <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.image)}" alt="${esc(p.name)} logo" onerror="this.hidden=true"></div>
+  <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.detailImage || p.image)}" alt="${esc(p.name)}" onerror="this.hidden=true"></div>
   <div class="detail-glow"></div>
 </div><div class="detail-info reveal"><div class="eyebrow">ROW.GG / ${slug.toUpperCase()}</div><h1>${p.name}</h1><div class="detail-rating">★ ${avg} <span>(${reviews.length} reviews)</span></div><p>${p.desc}</p><div class="product-facts"><span><i></i> Available</span><span>Version 1.0.0</span></div><h2>Official website</h2><p>Continue to the publisher's official website for product information and downloads.</p>${downloadAction}</div>
  <section class="reviews reveal"><div class="reviews-heading"><div><div class="eyebrow">Community feedback</div><h2>Ratings & reviews</h2></div><span class="review-total">${reviews.length} reviews</span></div><form class="reviewform" id="reviewform">${dropdown("rating","★★★★★ 5 stars",[{value:"5",label:"★★★★★ 5 stars"},{value:"4",label:"★★★★☆ 4 stars"},{value:"3",label:"★★★☆☆ 3 stars"},{value:"2",label:"★★☆☆☆ 2 stars"},{value:"1",label:"★☆☆☆☆ 1 star"}],"rating-dropdown")}<textarea id="reviewtext" maxlength="2000" rows="2" placeholder="Share your experience…"></textarea><button class="btn">Post review ↗</button></form><div class="review-list">${reviews.map(r=>`<div class="review"><div class="review-top"><b>★ ${Number(r.rating)||0}/5</b><span>${esc(names[r.user_id]||"ROW.GG member")}</span></div><p>${esc(r.review_text||"No comment")}</p></div>`).join("")||'<p class="muted">No reviews yet. Be the first to share your experience.</p>'}</div></section></section>`;
