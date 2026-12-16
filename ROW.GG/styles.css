@@ -1360,3 +1360,13 @@ header>nav{flex:1;justify-content:flex-end}
 .offer-provider-card{cursor:default}
 .offer-provider-card:hover{transform:translateY(-3px)}
 @media(max-width:600px){.rc-wallet-card{max-width:none}.rc-wallet-copy strong{font-size:20px}.rc-wallet-label{font-size:7px}}
+
+
+/* Product card artwork: fill the preview without exposing the purple art background at the sides. */
+.card .art > img.art-preview {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+}
