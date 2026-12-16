@@ -1370,3 +1370,18 @@ header>nav{flex:1;justify-content:flex-end}
   object-fit: cover;
   object-position: center;
 }
+
+
+/* Keep the product artwork preview clean: the decorative purple glow was showing through transparent image edges. */
+.card .art::before {
+  display: none;
+}
+.card .art {
+  background: #111216;
+}
+.card .art > img.art-preview {
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+  mix-blend-mode: normal;
+}
