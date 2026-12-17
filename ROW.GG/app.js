@@ -101,6 +101,13 @@ async function loadProfile(){
  if(!result.error)profile=result.data;
 }
 
+async function recordWebQuestEvent(eventType,page){
+ if(!sb||!user||!crypto?.randomUUID)return;
+ const body={action:"record_web_event",event_type:eventType,event_id:crypto.randomUUID()};
+ if(page)body.page=page;
+ try{await sb.functions.invoke("roclips-quests",{body})}catch{}
+}
+
 async function loadWalletBalance(){
  const value=document.querySelector("#rc-balance-value");
  if(!user){if(value)value.textContent="Sign in to view";return}
@@ -114,8 +121,8 @@ async function loadWalletBalance(){
 
 
 function roclipsQuestsPage(){
- const tabs='<div class="arcade-tabs"><a href="/Minigames">Offers</a><a class="active" href="/Quests/roclips">ROCLIPS Quests</a><a href="/Quests/shop">Shop</a></div>';
- return '<section class="catalog minigames-page offers-page roclips-quests-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS / ROCLIPS</div><h1>Capture.<br><span class="gradient">Complete. Earn.</span></h1><p>Connect ROCLIPS to your ROW.GG account. Eligible activity reported by the connected app updates quests and adds RC to your wallet.</p><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">R</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">✦</span></div></div><div class="roclips-connect-card"><div><div class="eyebrow">DEVICE CONNECTION</div><h2>Connect ROCLIPS</h2><p>Generate a one-time code, then enter it in ROCLIPS → Settings → ROW.GG account. The code expires after 10 minutes and can only be used once.</p></div><button class="btn" id="roclips-generate-code" type="button">Generate connection code</button><div class="roclips-code-wrap" id="roclips-code-wrap" hidden><span>YOUR ONE-TIME CODE</span><strong id="roclips-pairing-code"></strong><small id="roclips-code-expiry">Expires in 10 minutes</small></div><div class="roclips-devices" id="roclips-devices"><span class="muted">Loading connected devices…</span></div></div><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">COMPLETE ACTIVITIES</div><h2>ROCLIPS quests</h2><p>RC is credited by the server after checking the connected installation, event ID, cooldowns and quest eligibility. Recording duration is reported by the app.</p></div><span class="offers-count" id="roclips-quest-count">LOADING</span></div><div class="roclips-quest-grid" id="roclips-quest-grid"><div class="loading-line">Loading quests…</div></div></section><p class="minigames-footnote">Quest activity is linked to your account only after you connect ROCLIPS. ROW.GG checks the device token, event IDs, cooldowns and reward eligibility; activity details such as clip duration are reported by the desktop app.</p></section>';
+ const tabs='<div class="arcade-tabs"><a class="active" href="/Quests/roclips">Quests</a><a href="/Quests/shop">Shop</a></div>';
+ return '<section class="catalog minigames-page offers-page roclips-quests-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS / ROCLIPS</div><h1>Capture.<br><span class="gradient">Complete. Earn.</span></h1><p>Connect ROCLIPS to your ROW.GG account. Eligible activity reported by the connected app updates quests and adds RC to your wallet.</p><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">R</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">✦</span></div></div><div class="roclips-connect-card"><div><div class="eyebrow">DEVICE CONNECTION</div><h2>Connect ROCLIPS</h2><p>Generate a one-time code, then enter it in ROCLIPS → Settings → ROW.GG account. The code expires after 10 minutes and can only be used once.</p></div><button class="btn" id="roclips-generate-code" type="button">Generate connection code</button><div class="roclips-code-wrap" id="roclips-code-wrap" hidden><span>YOUR ONE-TIME CODE</span><strong id="roclips-pairing-code"></strong><small id="roclips-code-expiry">Expires in 10 minutes</small></div><div class="roclips-devices" id="roclips-devices"><span class="muted">Loading connected devices…</span></div></div><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">COMPLETE ACTIVITIES</div><h2>Available quests</h2><p>RC is credited by the server after checking the connected installation, event ID, cooldowns and quest eligibility. Recording duration is reported by the app.</p></div><span class="offers-count" id="roclips-quest-count">LOADING</span></div><div class="roclips-quest-grid" id="roclips-quest-grid"><div class="loading-line">Loading quests…</div></div></section><p class="minigames-footnote">Website and account quests use ROW.GG activity. ROCLIPS quests require a connected installation. ROW.GG checks device tokens, event IDs, cooldowns and reward eligibility; activity details such as clip duration are reported by the desktop app.</p></section>';
 }
 async function initRoclipsQuests(){
  loadWalletBalance();
@@ -357,8 +364,15 @@ async function detail(slug,base="/products",items=products){
  document.querySelector("#reviewform").onsubmit=async e=>{
   e.preventDefault();if(!user){toast("Log in to post a review.");go("/log-in");return}if(!sb){toast("Supabase is not configured.");return}
   const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="Saving…";
+  const {data:previousReview}=await sb.from("app_reviews").select("id").eq("user_id",user.id).eq("app_slug",slug).maybeSingle();
   const {error}=await sb.from("app_reviews").upsert({user_id:user.id,app_slug:slug,rating:+document.querySelector("#rating").value,review_text:document.querySelector("#reviewtext").value.trim()},{onConflict:"user_id,app_slug"});
   if(error){toast(error.message);button.disabled=false;button.textContent="Post review ↗";return}
+  if(!previousReview){
+   await Promise.all([
+    recordWebQuestEvent("first_review"),
+    recordWebQuestEvent("review_submitted")
+   ]);
+  }
   toast("Review saved");detail(slug,base);
  };
  revealElements();
@@ -793,6 +807,11 @@ async function render() {
   if (user && (lower === "/log-in" || lower === "/sign-up")) {
     location.replace(getLoginDestination());
     return;
+  }
+
+  if(user && lower!=="/log-in" && lower!=="/sign-up"){
+    void recordWebQuestEvent("website_visit");
+    void recordWebQuestEvent("page_visit",lower);
   }
 
   if (p === "/") {
