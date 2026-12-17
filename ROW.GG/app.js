@@ -33,8 +33,12 @@ JJSploit is regularly updated to maintain compatibility with Roblox patches and 
   { slug:"Fluxus", name:"Fluxus", desc:`Fluxus is a popular Roblox script executor used by players to run scripts in Roblox games it is developed by Fluxus Team. Script executors like Fluxus allow users to execute Lua scripts in Roblox games, enabling them to perform various actions within the game, such as automating tasks, modifying gameplay elements, or accessing features not intended by the game’s creators.`, image:"images/gimp.svg", url:"https://www.gimp.org/downloads/" },
   { slug:"Argon", name:"Argon", desc:`Argon Executor is a Windows Roblox scripting tool designed to provide fast injection speeds and stable Lua script execution. With lightweight performance, broad script compatibility, and a clean interface, Argon makes it easy to attach and run custom scripts with minimal lag.
 Argon is regularly updated to stay compatible with the latest Roblox patches and focuses on speed, stability, and straightforward usability.`, image:"images/audacity.svg", url:"https://www.audacityteam.org/download/" },
-  ...Array.from({length:5},(_,i)=>({slug:`app${i+9}`,name:`App ${i+9}`,desc:"Application details coming soon.",image:"images/app-placeholder.svg",url:"#"}))
-].map(p=>withIndependentProductImages(p,"products"));
+  { slug:"app9", name:"PRODUCT 9 NAME", desc:"PRODUCT 9 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
+  { slug:"app10", name:"PRODUCT 10 NAME", desc:"PRODUCT 10 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
+  { slug:"app11", name:"PRODUCT 11 NAME", desc:"PRODUCT 11 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
+  { slug:"app12", name:"PRODUCT 12 NAME", desc:"PRODUCT 12 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
+  { slug:"app13", name:"PRODUCT 13 NAME", desc:"PRODUCT 13 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"}
+].map(p => withIndependentProductImages(p, "products"));;
 
 const robloxProducts = Array.from({length:13},(_,i)=>({slug:`app${i+1}`,name:`app${i+1}`,desc:"Roblox application details coming soon.",image:"images/app-placeholder.svg",url:"#"})).map(p=>withIndependentProductImages(p,"roblox"));
 
