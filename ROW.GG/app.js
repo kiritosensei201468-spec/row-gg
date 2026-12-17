@@ -67,20 +67,26 @@ function go(path) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function requireLogin(path) {
-  const next = encodeURIComponent(path);
+  const next = encodeURIComponent(path || (location.pathname + location.search + location.hash));
   location.replace(`/log-in?next=${next}`);
 }
 
 function getLoginDestination() {
   const next = new URLSearchParams(location.search).get("next");
+  if (!next) return "/products";
 
-  if (next && /^(?:\/products|\/Roblox\/products)(?:\/[a-z0-9-]+)?$/i.test(next)) {
-    return next;
+  try {
+    const destination = new URL(next, location.origin);
+    if (destination.origin !== location.origin) return "/products";
+
+    const path = destination.pathname.replace(/\/+$/, "") || "/";
+    const allowed = /^(?:\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/minigames(?:\/shop)?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
+    return allowed ? path + destination.search + destination.hash : "/products";
+  } catch {
+    return "/products";
   }
-
-  return "/products";
 }
-document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.origin===location.origin&&!a.target){e.preventDefault();go(a.pathname)}});
+document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.origin===location.origin&&!a.target){e.preventDefault();go(a.pathname+a.search+a.hash)}});
 onpopstate=render;
 async function loadProfile(){
  if(!sb||!user){profile=null;return}
@@ -197,9 +203,9 @@ function home(){
  <h1>Find your next<br><span class="gradient">favorite tool.</span></h1>
  <p class="copy">Explore a curated collection of applications. Discover products, compare details and find what works for you.</p>
  <div class="hero-actions"><a class="btn" href="/products">Browse Products <span>↗</span></a><a class="btn ghost" href="/sign-up">Join ROW.GG</a></div>
- <div class="hero-stats"><div><b>08</b><span>PRODUCTS</span></div><div><b>01</b><span>COMMUNITY</span></div><div><b>∞</b><span>POSSIBILITIES</span></div></div></div>
+ <div class="hero-stats"><div><b>13</b><span>PRODUCTS</span></div><div><b>01</b><span>COMMUNITY</span></div><div><b>∞</b><span>POSSIBILITIES</span></div></div></div>
  <div class="showcase-wrap reveal"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="showcase"><div class="showcase-top"><span class="muted">ROW.GG / PRODUCTS</span><span class="live-pill"><i></i> LIVE COLLECTION</span></div>
- ${[{name:"Madium",image:"images/app1.png"},{name:"Solara",image:"images/app2.png"},{name:"Codex",image:"images/app3.png"},{name:"Delta",image:"images/app4.png"}].map(x=>`<div class="row"><img class="appicon" src="${x.image}" alt="${x.name}"><span><b>${x.name}</b><small>ROW.GG application</small></span><em>Available</em></div>`).join("")}<div class="showcase-bottom"><span>8 products in collection</span><span class="mini-bars"><i></i><i></i><i></i><i></i><i></i></span></div></div><div class="float-chip chip-a">✦ Curated tools</div><div class="float-chip chip-b">★ Community rated</div></div></section>
+ ${[{name:"Madium",image:"images/app1.png"},{name:"Solara",image:"images/app2.png"},{name:"Codex",image:"images/app3.png"},{name:"Delta",image:"images/app4.png"}].map(x=>`<div class="row"><img class="appicon" src="${x.image}" alt="${x.name}"><span><b>${x.name}</b><small>ROW.GG application</small></span><em>Available</em></div>`).join("")}<div class="showcase-bottom"><span>13 products in collection</span><span class="mini-bars"><i></i><i></i><i></i><i></i><i></i></span></div></div><div class="float-chip chip-a">✦ Curated tools</div><div class="float-chip chip-b">★ Community rated</div></div></section>
  <section class="sectionhead reveal"><div><div class="eyebrow">Explore ROW.GG</div><h2>Built for <span class="gradient">discovery.</span></h2><p>Everything you need to find your next favorite application.</p></div><a class="text-link" href="/products">Explore collection ↗</a></section>
  <section class="feature-grid"><article class="feature-card reveal"><div class="feature-icon">⌕</div><h3>Find faster</h3><p>Search the collection and get straight to the tools you're looking for.</p></article><article class="feature-card reveal"><div class="feature-icon">★</div><h3>Community reviews</h3><p>See ratings and feedback shared by the ROW.GG community.</p></article><article class="feature-card reveal"><div class="feature-icon">◉</div><h3>Stay connected</h3><p>Join the general chat and connect with other members.</p></article></section>
  <footer class="site-footer"><span>© ROW.GG</span><span><a href="/privacy">Privacy</a>　<a href="/terms">Terms</a>　<a href="#" target="_blank" rel="noopener">YouTube — add link</a>　<a href="https://discord.gg/tEZUkXa97" target="_blank" rel="noopener">Discord ↗</a></span></footer>`;
@@ -336,8 +342,13 @@ function policyPage(kind){
 }
 
 function auth(signup){
+ const requestedNext = new URLSearchParams(location.search).get("next");
+ const nextQuery = requestedNext ? `?next=${encodeURIComponent(requestedNext)}` : "";
+ const authSwitch = signup
+  ? `Already registered? <a href="/log-in${nextQuery}">Log in</a>`
+  : `New here? <a href="/sign-up${nextQuery}">Create an account</a>`;
  const displayField=signup?`<div class="field"><label for="displayname">DISPLAY NAME</label><input id="displayname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Your display name" autocomplete="nickname" required><small>3–20 characters · letters, numbers and underscores</small></div>`:"";
- app.innerHTML=`<section class="authwrap"><div class="auth reveal"><div class="auth-mark">R</div><div class="eyebrow">ROW.GG ACCOUNT</div><h1>${signup?"Create your account.":"Welcome back."}</h1><p>${signup?"Join ROW.GG to review products and chat.":"Log in to continue to ROW.GG."}</p><form id="authform">${displayField}<div class="field"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="email" required></div><div class="field"><label for="password">PASSWORD</label><input id="password" type="password" minlength="8" autocomplete="${signup?"new-password":"current-password"}" required></div><button class="btn auth-submit">${signup?"Create account":"Log in"}</button><div id="formmsg" aria-live="polite"></div></form><p class="auth-switch">${signup?'Already registered? <a href="/log-in">Log in</a>':'New here? <a href="/sign-up">Create an account</a>'}</p></div></section>`;
+ app.innerHTML=`<section class="authwrap"><div class="auth reveal"><div class="auth-mark">R</div><div class="eyebrow">ROW.GG ACCOUNT</div><h1>${signup?"Create your account.":"Welcome back."}</h1><p>${signup?"Join ROW.GG to review products and chat.":"Log in to continue to ROW.GG."}</p><form id="authform">${displayField}<div class="field"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="email" required></div><div class="field"><label for="password">PASSWORD</label><input id="password" type="password" minlength="8" autocomplete="${signup?"new-password":"current-password"}" required></div><button class="btn auth-submit">${signup?"Create account":"Log in"}</button><div id="formmsg" aria-live="polite"></div></form><p class="auth-switch">${authSwitch}</p></div></section>`;
  document.querySelector("#authform").onsubmit=async e=>{
   e.preventDefault();
   const m=document.querySelector("#formmsg"),button=e.currentTarget.querySelector("button");
@@ -719,9 +730,16 @@ async function render() {
   const rootCatalog = lower === "/products" || lower.startsWith("/products/");
   const robloxCatalog = lower === "/roblox/products" || lower.startsWith("/roblox/products/");
   const detailPage = lower.startsWith("/products/") || lower.startsWith("/roblox/products/");
+  const protectedRoute =
+    rootCatalog ||
+    robloxCatalog ||
+    lower === "/free-fire/products" ||
+    lower === "/minigames" ||
+    lower.startsWith("/minigames/") ||
+    ["/faq", "/terms", "/privacy", "/purchase/vip"].includes(lower);
 
-  if ((rootCatalog || robloxCatalog) && !user) {
-    requireLogin(p);
+  if (protectedRoute && !user) {
+    requireLogin(location.pathname + location.search + location.hash);
     return;
   }
   if (user && (lower === "/log-in" || lower === "/sign-up")) {
