@@ -84,6 +84,18 @@ Deno.serve(async (req) => {
       if (eventType === "page_visit" && !page.startsWith("/")) {
         return json({ error: "Invalid page visit." }, 400);
       }
+      if (eventType === "first_review" || eventType === "review_submitted") {
+        let reviewQuery = admin.from("app_reviews").select("id").eq("user_id", user.id).limit(1);
+        if (eventType === "review_submitted") {
+          reviewQuery = reviewQuery.gte("created_at", new Date(Date.UTC(
+            new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()
+          )).toISOString());
+        }
+        const { data: reviewRows, error: reviewError } = await reviewQuery;
+        if (reviewError || !reviewRows?.length) {
+          return json({ error: "Submit a product review before claiming this quest progress." }, 400);
+        }
+      }
       const { data, error } = await admin.rpc("record_roclips_quest_event", {
         p_user_id: user.id,
         p_device_id: null,
@@ -171,13 +183,14 @@ Deno.serve(async (req) => {
 
     const syncAccountEvent = async (eventType: string) => {
       if ((events ?? []).some((event) => event.event_type === eventType)) return;
-      await admin.rpc("record_roclips_quest_event", {
+      const { error } = await admin.rpc("record_roclips_quest_event", {
         p_user_id: user.id,
         p_device_id: null,
         p_event_id: crypto.randomUUID(),
         p_event_type: eventType,
         p_metadata: {},
       });
+      if (error) throw error;
     };
     if (profile?.discord_user_id) await syncAccountEvent("discord_connected");
     if (profile?.roblox_user_id) await syncAccountEvent("roblox_connected");
@@ -199,16 +212,17 @@ Deno.serve(async (req) => {
       });
     }
 
-    const [freshEventsResult, freshClaimsResult] = await Promise.all([
+    const [freshEventsResult, freshClaimsResult, freshWalletResult] = await Promise.all([
       admin.from("rowgg_quest_events").select("event_type,created_at,metadata").eq("user_id", user.id),
       admin.from("rowgg_quest_claims").select("quest_id,period_start,reward_rc,created_at").eq("user_id", user.id).eq("status", "approved"),
+      admin.from("rowgg_wallet_transactions").select("amount_rc").eq("user_id", user.id),
     ]);
-    if (freshEventsResult.error || freshClaimsResult.error) {
+    if (freshEventsResult.error || freshClaimsResult.error || freshWalletResult.error) {
       return json({ error: "Could not refresh quest progress." }, 500);
     }
     const allEvents = freshEventsResult.data ?? [];
     const allClaims = freshClaimsResult.data ?? [];
-    const totalEarned = (walletTransactions ?? []).reduce((sum, item) => sum + Number(item.amount_rc || 0), 0);
+    const totalEarned = (freshWalletResult.data ?? []).reduce((sum, item) => sum + Number(item.amount_rc || 0), 0);
 
     const rows = (quests ?? []).map((quest) => {
       const periodStart = quest.period === "daily"
