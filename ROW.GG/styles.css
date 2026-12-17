@@ -1385,3 +1385,35 @@ header>nav{flex:1;justify-content:flex-end}
   object-position: center;
   mix-blend-mode: normal;
 }
+
+
+/* ROCLIPS quest dashboard */
+.roclips-connect-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:22px;margin:24px 0 34px;border:1px solid #8b78ff55;border-radius:18px;background:linear-gradient(135deg,#1c1b31,#141927)}
+.roclips-connect-card h2{font:700 22px "Space Grotesk";margin:6px 0}
+.roclips-connect-card p{max-width:700px;margin:0;color:#aeb4c8;font-size:12px;line-height:1.65}
+.roclips-connect-card>.btn{white-space:nowrap}
+.roclips-code-wrap{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border:1px dashed #a58aff88;border-radius:12px;background:#100f1d}
+.roclips-code-wrap>span,.roclips-code-wrap>small{font-size:10px;color:#aaaec1}
+.roclips-code-wrap>strong{font:800 30px "Space Grotesk";letter-spacing:7px;color:#fff}
+.roclips-devices{grid-column:1/-1;padding-top:13px;border-top:1px solid #ffffff16}
+.roclips-devices-title{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#b7a7f1;margin-bottom:8px}
+.roclips-device-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ffffff10}
+.roclips-device-row>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.roclips-device-row b{font-size:12px;color:#f0eff8}
+.roclips-device-row small{font-size:10px;color:#9399ac}
+.roclips-device-row button{border:1px solid #d56d7a66;border-radius:8px;background:#8f334022;color:#ffc3ca;padding:7px 10px;font-size:10px;font-weight:800;cursor:pointer}
+.roclips-quest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.roclips-quest-card{padding:18px;border:1px solid #ffffff1a;border-radius:15px;background:linear-gradient(145deg,#1b2030,#121621);min-width:0}
+.roclips-quest-card.is-complete{border-color:#57c69a66;background:linear-gradient(145deg,#172c2a,#121923)}
+.roclips-quest-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.roclips-quest-reward{font-size:11px;font-weight:900;color:#b8a6ff;padding:6px 9px;border-radius:8px;background:#8c70ff20}
+.roclips-quest-card h3{font:700 17px "Space Grotesk";margin:13px 0 5px;color:#f3f1ff}
+.roclips-quest-card p{font-size:11px;line-height:1.55;color:#aeb4c8;min-height:34px;margin:0 0 15px}
+.roclips-progress{height:7px;overflow:hidden;border-radius:99px;background:#ffffff14}
+.roclips-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7960e9,#65d3bb);transition:width .25s ease}
+.roclips-quest-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font-size:10px;color:#9ea4b7}
+.roclips-quest-bottom b{color:#d6caff}
+.roclips-quest-card.is-complete .roclips-quest-bottom b{color:#83e0bb}
+.roclips-detail .detail-info .btn{margin-right:9px;margin-top:10px}
+.roclips-detail .detail-logo-box{background:#171621}
+@media(max-width:700px){.roclips-connect-card{grid-template-columns:1fr;padding:17px}.roclips-connect-card>.btn{width:100%}.roclips-quest-grid{grid-template-columns:1fr}.roclips-quest-card p{min-height:0}.roclips-detail .detail-info .btn{margin:8px 8px 0 0}}
