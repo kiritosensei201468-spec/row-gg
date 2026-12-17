@@ -37,7 +37,8 @@ Argon is regularly updated to stay compatible with the latest Roblox patches and
   { slug:"app10", name:"PRODUCT 10 NAME", desc:"PRODUCT 10 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
   { slug:"app11", name:"PRODUCT 11 NAME", desc:"PRODUCT 11 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
   { slug:"app12", name:"PRODUCT 12 NAME", desc:"PRODUCT 12 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
-  { slug:"app13", name:"PRODUCT 13 NAME", desc:"PRODUCT 13 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"}
+  { slug:"app13", name:"PRODUCT 13 NAME", desc:"PRODUCT 13 DESCRIPTION", image:"images/app-placeholder.svg", url:"#"},
+  { slug:"roclips", name:"ROCLIPS", desc:"ROCLIPS is a Windows screen-capture companion for recording clips and taking screenshots. Connect it to ROW.GG to sync verified app activity and earn RC through quests.", image:"images/app13.png", url:"https://github.com/kiritosensei201468-spec/row-gg/tree/main/ROCLIPS"}
 ].map(p => withIndependentProductImages(p, "products"));;
 
 const robloxProducts = Array.from({length:13},(_,i)=>({slug:`app${i+1}`,name:`app${i+1}`,desc:"Roblox application details coming soon.",image:"images/app-placeholder.svg",url:"#"})).map(p=>withIndependentProductImages(p,"roblox"));
@@ -84,7 +85,7 @@ function getLoginDestination() {
     if (destination.origin !== location.origin) return "/products";
 
     const path = destination.pathname.replace(/\/+$/, "") || "/";
-    const allowed = /^(?:\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/minigames(?:\/shop)?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
+    const allowed = /^(?:\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/minigames(?:\/(?:quests|shop))?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
     return allowed ? path + destination.search + destination.hash : "/products";
   } catch {
     return "/products";
@@ -111,8 +112,55 @@ async function loadWalletBalance(){
  if(value)value.textContent=rcBalance.toLocaleString()+" RC";
 }
 
+
+function roclipsQuestsPage(){
+ const tabs='<div class="arcade-tabs"><a href="/Minigames">Offers</a><a class="active" href="/Minigames/quests">ROCLIPS Quests</a><a href="/Minigames/shop">Shop</a></div>';
+ return '<section class="catalog minigames-page offers-page roclips-quests-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS / ROCLIPS</div><h1>Capture.<br><span class="gradient">Complete. Earn.</span></h1><p>Connect ROCLIPS to your ROW.GG account. Verified app activity completes quests and adds RC to your wallet automatically.</p><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">R</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">✦</span></div></div><div class="roclips-connect-card"><div><div class="eyebrow">DEVICE CONNECTION</div><h2>Connect ROCLIPS</h2><p>Generate a one-time code, then enter it in ROCLIPS → Settings → ROW.GG account. The code expires after 10 minutes and can only be used once.</p></div><button class="btn" id="roclips-generate-code" type="button">Generate connection code</button><div class="roclips-code-wrap" id="roclips-code-wrap" hidden><span>YOUR ONE-TIME CODE</span><strong id="roclips-pairing-code"></strong><small id="roclips-code-expiry">Expires in 10 minutes</small></div><div class="roclips-devices" id="roclips-devices"><span class="muted">Loading connected devices…</span></div></div><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">COMPLETE ACTIVITIES</div><h2>ROCLIPS quests</h2><p>RC is credited automatically after the server verifies each eligible activity.</p></div><span class="offers-count" id="roclips-quest-count">LOADING</span></div><div class="roclips-quest-grid" id="roclips-quest-grid"><div class="loading-line">Loading quests…</div></div></section><p class="minigames-footnote">Quest activity is linked to your account only after you connect the ROCLIPS installation. Repeated or duplicate events are filtered by ROW.GG.</p></section>';
+}
+async function initRoclipsQuests(){
+ loadWalletBalance();
+ const grid=document.querySelector("#roclips-quest-grid");
+ const count=document.querySelector("#roclips-quest-count");
+ const devices=document.querySelector("#roclips-devices");
+ const generate=document.querySelector("#roclips-generate-code");
+ if(!sb||!user){grid.innerHTML='<div class="empty-state">Sign in to view your quests.</div>';return}
+ const load=async()=>{
+  const {data,error}=await sb.functions.invoke("roclips-quests",{body:{action:"list_quests"}});
+  if(error||data?.error){grid.innerHTML='<div class="empty-state">'+esc(data?.error||error?.message||"Could not load quests.")+'</div>';return}
+  const quests=data?.quests||[];
+  count.textContent=quests.length+" QUESTS";
+  grid.innerHTML=quests.length?quests.map(q=>{
+   const progress=Math.max(0,Math.min(Number(q.progress)||0,Number(q.target_count)||1));
+   const target=Math.max(1,Number(q.target_count)||1);
+   const pct=Math.round(progress/target*100);
+   const done=Boolean(q.claimed);
+   return '<article class="roclips-quest-card '+(done?"is-complete":"")+'"><div class="roclips-quest-top"><span class="minigame-type">'+esc(q.category||"ROCLIPS")+'</span><span class="roclips-quest-reward">+'+Number(q.reward_rc||0)+' RC</span></div><h3>'+esc(q.title)+'</h3><p>'+esc(q.description)+'</p><div class="roclips-progress"><span style="width:'+pct+'%"></span></div><div class="roclips-quest-bottom"><small>'+progress+' / '+target+'</small><b>'+(done?"✓ CLAIMED":pct+"%")+'</b></div></article>';
+  }).join(""):'<div class="empty-state">No active ROCLIPS quests are available yet.</div>';
+  const list=data?.devices||[];
+  devices.innerHTML=list.length?'<div class="roclips-devices-title">CONNECTED INSTALLATIONS</div>'+list.map(d=>'<div class="roclips-device-row"><span><b>'+esc(d.device_name||"ROCLIPS PC")+'</b><small>Last seen '+esc(new Date(d.last_seen_at).toLocaleString())+'</small></span><button type="button" data-roclips-revoke="'+esc(d.id)+'">Disconnect</button></div>').join(""):'<div class="roclips-devices-title">NO CONNECTED INSTALLATIONS</div><small>Connect the app to start syncing quest progress.</small>';
+ };
+ await load();
+ generate.onclick=async()=>{
+  generate.disabled=true;generate.textContent="Generating…";
+  const {data,error}=await sb.functions.invoke("roclips-quests",{body:{action:"create_pairing_code"}});
+  generate.disabled=false;generate.textContent="Generate new code";
+  if(error||data?.error){toast(data?.error||error?.message||"Could not create a code.");return}
+  document.querySelector("#roclips-code-wrap").hidden=false;
+  document.querySelector("#roclips-pairing-code").textContent=data.code;
+  document.querySelector("#roclips-code-expiry").textContent="Expires in "+Math.round((data.expires_in_seconds||600)/60)+" minutes · one use only";
+ };
+ devices.onclick=async e=>{
+  const button=e.target.closest("[data-roclips-revoke]");
+  if(!button)return;
+  button.disabled=true;button.textContent="Disconnecting…";
+  const {data,error}=await sb.functions.invoke("roclips-quests",{body:{action:"revoke_device",device_id:button.dataset.roclipsRevoke}});
+  if(error||data?.error){toast(data?.error||error?.message||"Could not disconnect device.");button.disabled=false;button.textContent="Disconnect";return}
+  toast("ROCLIPS installation disconnected.");await load();
+ };
+}
+
 function offersPage(){
- const tabs='<div class="arcade-tabs"><a class="active" href="/Minigames">Offers</a><a href="/Minigames/shop">Shop</a></div>';
+ const tabs='<div class="arcade-tabs"><a class="active" href="/Minigames">Offers</a><a href="/Minigames/quests">ROCLIPS Quests</a><a href="/Minigames/shop">Shop</a></div>';
  const card=(name,kind,mark,desc,cls)=>'<article class="offer-provider-card '+cls+'"><div class="offer-card-top"><span class="offer-provider-kind">'+kind+'</span><span class="offer-status">COMING SOON</span></div><div class="offer-brand-mark">'+mark+'</div><h3>'+name+'</h3><p>'+desc+'</p></article>';
  return '<section class="catalog minigames-page offers-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div><h1>Earn rewards.<br><span class="gradient">Your way.</span></h1><p>Explore offerwalls, surveys and social tasks. Complete eligible activities to earn ROW.GG rewards.</p><div class="minigames-hero-tags"><span>OFFERWALLS</span><span>SURVEYS</span><span>SOCIAL TASKS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div><div class="offers-notice"><span class="offers-notice-icon">ⓘ</span><div><strong>Offer providers are being prepared</strong><p>Offerwalls may include sponsored app activities and milestones. Surveys are optional research questionnaires with eligibility requirements. Social tasks may include community follows or subscriptions. Provider availability and rewards will be shown only after verified integrations are enabled.</p></div></div><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">DISCOVER & EARN</div><h2>Offerwalls</h2><p>Sponsored activities, app offers and eligible milestones.</p></div><span class="offers-count">04 PROVIDERS</span></div><div class="offers-grid">'+card("TOROX","OFFERWALL","T","Explore sponsored activities and partner offers.","offer-torox")+card("lootably","OFFERWALL","✦","Browse partner campaigns and eligible activities.","offer-lootably")+card("ayeT-Studios","OFFERWALL","AY","Discover mobile and web offer campaigns.","offer-ayet")+card("timewall","OFFERWALL","time","Explore partner tasks and timed activities.","offer-timewall")+'</div></section><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">SHARE YOUR OPINION</div><h2>Surveys</h2><p>Research questionnaires; each survey has its own eligibility rules.</p></div><span class="offers-count">03 PROVIDERS</span></div><div class="offers-grid offers-grid-three">'+card("CPX RESEARCH","SURVEYS","◒","Answer research surveys when you meet the study requirements.","offer-cpx")+card("Prime Surveys","SURVEYS","P","Participate in available market research questionnaires.","offer-prime")+card("polltastic","SURVEYS","✓","Share feedback through survey opportunities.","offer-polltastic")+'</div></section><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">COMMUNITY TASKS</div><h2>Socials</h2><p>Community activities from ROW.GG social channels.</p></div><span class="offers-count">03 TASKS</span></div><div class="offers-grid offers-grid-three">'+card("YouTube","SOCIAL TASK","▶","Community video and channel activities.","offer-youtube")+card("Instagram","SOCIAL TASK","◎","Community updates and social activities.","offer-instagram")+card("Discord","SOCIAL TASK","◉","ROW.GG community activities and announcements.","offer-discord")+'</div></section><p class="minigames-footnote">Live offers, completion verification and RC payouts are not active until provider integrations are configured and tested.</p></section>';
 }
@@ -207,9 +255,9 @@ function home(){
  <h1>Find your next<br><span class="gradient">favorite tool.</span></h1>
  <p class="copy">Explore a curated collection of applications. Discover products, compare details and find what works for you.</p>
  <div class="hero-actions"><a class="btn" href="/products">Browse Products <span>↗</span></a><a class="btn ghost" href="/sign-up">Join ROW.GG</a></div>
- <div class="hero-stats"><div><b>13</b><span>PRODUCTS</span></div><div><b>01</b><span>COMMUNITY</span></div><div><b>∞</b><span>POSSIBILITIES</span></div></div></div>
+ <div class="hero-stats"><div><b>14</b><span>PRODUCTS</span></div><div><b>01</b><span>COMMUNITY</span></div><div><b>∞</b><span>POSSIBILITIES</span></div></div></div>
  <div class="showcase-wrap reveal"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="showcase"><div class="showcase-top"><span class="muted">ROW.GG / PRODUCTS</span><span class="live-pill"><i></i> LIVE COLLECTION</span></div>
- ${[{name:"Madium",image:"images/app1.png"},{name:"Solara",image:"images/app2.png"},{name:"Codex",image:"images/app3.png"},{name:"Delta",image:"images/app4.png"}].map(x=>`<div class="row"><img class="appicon" src="${x.image}" alt="${x.name}"><span><b>${x.name}</b><small>ROW.GG application</small></span><em>Available</em></div>`).join("")}<div class="showcase-bottom"><span>13 products in collection</span><span class="mini-bars"><i></i><i></i><i></i><i></i><i></i></span></div></div><div class="float-chip chip-a">✦ Curated tools</div><div class="float-chip chip-b">★ Community rated</div></div></section>
+ ${[{name:"Madium",image:"images/app1.png"},{name:"Solara",image:"images/app2.png"},{name:"Codex",image:"images/app3.png"},{name:"Delta",image:"images/app4.png"}].map(x=>`<div class="row"><img class="appicon" src="${x.image}" alt="${x.name}"><span><b>${x.name}</b><small>ROW.GG application</small></span><em>Available</em></div>`).join("")}<div class="showcase-bottom"><span>14 products in collection</span><span class="mini-bars"><i></i><i></i><i></i><i></i><i></i></span></div></div><div class="float-chip chip-a">✦ Curated tools</div><div class="float-chip chip-b">★ Community rated</div></div></section>
  <section class="sectionhead reveal"><div><div class="eyebrow">Explore ROW.GG</div><h2>Built for <span class="gradient">discovery.</span></h2><p>Everything you need to find your next favorite application.</p></div><a class="text-link" href="/products">Explore collection ↗</a></section>
  <section class="feature-grid"><article class="feature-card reveal"><div class="feature-icon">⌕</div><h3>Find faster</h3><p>Search the collection and get straight to the tools you're looking for.</p></article><article class="feature-card reveal"><div class="feature-icon">★</div><h3>Community reviews</h3><p>See ratings and feedback shared by the ROW.GG community.</p></article><article class="feature-card reveal"><div class="feature-icon">◉</div><h3>Stay connected</h3><p>Join the general chat and connect with other members.</p></article></section>
  <footer class="site-footer"><span>© ROW.GG</span><span><a href="/privacy">Privacy</a>　<a href="/terms">Terms</a>　<a href="#" target="_blank" rel="noopener">YouTube — add link</a>　<a href="https://discord.gg/tEZUkXa97" target="_blank" rel="noopener">Discord ↗</a></span></footer>`;
@@ -291,6 +339,11 @@ async function catalog(base="/products",items=products,title="Explore products."
 async function detail(slug,base="/products",items=products){
  const p=items.find(x=>x.slug===slug);
  if(!p){app.innerHTML='<p>Product not found. <a href="/products">Back to products</a></p>';return}
+ if(slug.toLowerCase()==="roclips"){
+  app.innerHTML=`<section class="detail roclips-detail"><div class="detailart"><div class="detail-logo-box"><span class="logo-monogram">R</span><img src="images/app13.png" alt="ROCLIPS" onerror="this.style.display='none'"></div><div class="detail-glow"></div></div><div class="detail-info"><div class="eyebrow">ROW.GG / ROCLIPS</div><h1>ROCLIPS</h1><p>${esc(p.desc)}</p><div class="product-facts"><span><i></i> Windows desktop app</span><span>ROW.GG quest integration</span></div><h2>ROCLIPS project</h2><p>Open the ROCLIPS project page to view its source and setup information. Connect your installation from the app's Settings page using a one-time code from ROW.GG Quests.</p><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View ROCLIPS ↗</a><a class="btn ghost" href="/Minigames/quests">ROCLIPS Quests</a></div></section>`;
+  revealElements();
+  return;
+ }
  app.innerHTML='<div class="loading-line">Loading product details…</div>';
  let reviews=[];
  if(sb){const r=await sb.from("app_reviews").select("*").eq("app_slug",slug).order("created_at",{ascending:false}).limit(50);reviews=r.data||[]}
@@ -720,7 +773,7 @@ async function handleDiscordReturn(){
 }
 
 function arcadeShopPage(){
- const tabs='<div class="arcade-tabs"><a href="/Minigames">Offers</a><a class="active" href="/Minigames/shop">Shop</a></div>';
+ const tabs='<div class="arcade-tabs"><a href="/Minigames">Offers</a><a href="/Minigames/quests">ROCLIPS Quests</a><a class="active" href="/Minigames/shop">Shop</a></div>';
  return '<section class="catalog minigames-page"><div class="arcade-page-top">'+tabs+'</div><div class="minigames-hero"><div><div class="eyebrow">ROW.GG REWARDS / SHOP</div><h1>Upgrade your<br><span class="gradient">arcade style.</span></h1><p>Fixed cosmetic products for your profile. Each item is described before selection.</p><div class="minigames-hero-tags"><span>COSMETICS</span><span>FIXED ITEMS</span><span>NO RANDOM PAID REWARDS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="arcade-hero-art"><div class="arcade-orbit"></div><div class="arcade-core">🛍️</div></div></div><div class="minigames-section-head"><div><div class="eyebrow">ROW.GG COLLECTION</div><h2>Featured <span class="gradient">products.</span></h2></div></div><div class="arcade-shop-grid"><article class="arcade-product-card"><div class="arcade-product-art scratch-product-art"><span>✦</span><b>SCRATCH</b><small>PROFILE THEME</small></div><div class="arcade-product-info"><span class="minigame-type">COSMETIC THEME</span><h3>Scratch Card</h3><p>A fixed scratch-card inspired profile and game-table theme. It does not reveal random rewards.</p><button class="mini-primary" data-shop-preview="scratch">Preview product</button></div></article><article class="arcade-product-card"><div class="arcade-product-art mystery-product-art"><span>◇</span><b>MYSTERY</b><small>PROFILE THEME</small></div><div class="arcade-product-info"><span class="minigame-type">COSMETIC THEME</span><h3>Mystery Box</h3><p>A fixed mystery-box inspired profile and game-table theme. The cosmetic is shown before selection.</p><button class="mini-primary" data-shop-preview="mystery">Preview product</button></div></article></div><p class="minigames-footnote">Product previews only. No checkout or RC purchases are enabled.</p></section>';
 }
 function initArcadeShop(){
@@ -768,6 +821,9 @@ async function render() {
   } else if (lower === "/minigames") {
     app.innerHTML = offersPage();
     initOffers();
+  } else if (lower === "/minigames/quests") {
+    app.innerHTML = roclipsQuestsPage();
+    initRoclipsQuests();
   } else if (lower === "/minigames/shop") {
     app.innerHTML = arcadeShopPage();
     initArcadeShop();
