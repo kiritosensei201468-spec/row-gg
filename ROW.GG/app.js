@@ -85,7 +85,7 @@ function getLoginDestination() {
     if (destination.origin !== location.origin) return "/products";
 
     const path = destination.pathname.replace(/\/+$/, "") || "/";
-    const allowed = /^(?:\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/minigames(?:\/(?:quests|shop))?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
+    const allowed = /^(?:\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/quests(?:\/(?:shop|roclips))?|\/minigames(?:\/(?:quests|shop))?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
     return allowed ? path + destination.search + destination.hash : "/products";
   } catch {
     return "/products";
@@ -114,7 +114,7 @@ async function loadWalletBalance(){
 
 
 function roclipsQuestsPage(){
- const tabs='<div class="arcade-tabs"><a href="/Minigames">Offers</a><a class="active" href="/Minigames/quests">ROCLIPS Quests</a><a href="/Minigames/shop">Shop</a></div>';
+ const tabs='<div class="arcade-tabs"><a href="/Minigames">Offers</a><a class="active" href="/Quests/roclips">ROCLIPS Quests</a><a href="/Quests/shop">Shop</a></div>';
  return '<section class="catalog minigames-page offers-page roclips-quests-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS / ROCLIPS</div><h1>Capture.<br><span class="gradient">Complete. Earn.</span></h1><p>Connect ROCLIPS to your ROW.GG account. Eligible activity reported by the connected app updates quests and adds RC to your wallet.</p><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">R</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">✦</span></div></div><div class="roclips-connect-card"><div><div class="eyebrow">DEVICE CONNECTION</div><h2>Connect ROCLIPS</h2><p>Generate a one-time code, then enter it in ROCLIPS → Settings → ROW.GG account. The code expires after 10 minutes and can only be used once.</p></div><button class="btn" id="roclips-generate-code" type="button">Generate connection code</button><div class="roclips-code-wrap" id="roclips-code-wrap" hidden><span>YOUR ONE-TIME CODE</span><strong id="roclips-pairing-code"></strong><small id="roclips-code-expiry">Expires in 10 minutes</small></div><div class="roclips-devices" id="roclips-devices"><span class="muted">Loading connected devices…</span></div></div><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">COMPLETE ACTIVITIES</div><h2>ROCLIPS quests</h2><p>RC is credited by the server after checking the connected installation, event ID, cooldowns and quest eligibility. Recording duration is reported by the app.</p></div><span class="offers-count" id="roclips-quest-count">LOADING</span></div><div class="roclips-quest-grid" id="roclips-quest-grid"><div class="loading-line">Loading quests…</div></div></section><p class="minigames-footnote">Quest activity is linked to your account only after you connect ROCLIPS. ROW.GG checks the device token, event IDs, cooldowns and reward eligibility; activity details such as clip duration are reported by the desktop app.</p></section>';
 }
 async function initRoclipsQuests(){
@@ -159,12 +159,6 @@ async function initRoclipsQuests(){
  };
 }
 
-function offersPage(){
- const tabs='<div class="arcade-tabs"><a class="active" href="/Minigames">Offers</a><a href="/Minigames/quests">ROCLIPS Quests</a><a href="/Minigames/shop">Shop</a></div>';
- const card=(name,kind,mark,desc,cls)=>'<article class="offer-provider-card '+cls+'"><div class="offer-card-top"><span class="offer-provider-kind">'+kind+'</span><span class="offer-status">COMING SOON</span></div><div class="offer-brand-mark">'+mark+'</div><h3>'+name+'</h3><p>'+desc+'</p></article>';
- return '<section class="catalog minigames-page offers-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG REWARDS</div><h1>Earn rewards.<br><span class="gradient">Your way.</span></h1><p>Explore offerwalls, surveys and social tasks. Complete eligible activities to earn ROW.GG rewards.</p><div class="minigames-hero-tags"><span>OFFERWALLS</span><span>SURVEYS</span><span>SOCIAL TASKS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div><span class="offers-float offers-float-one">＋ RC</span><span class="offers-float offers-float-two">★</span></div></div><div class="offers-notice"><span class="offers-notice-icon">ⓘ</span><div><strong>Offer providers are being prepared</strong><p>Offerwalls may include sponsored app activities and milestones. Surveys are optional research questionnaires with eligibility requirements. Social tasks may include community follows or subscriptions. Provider availability and rewards will be shown only after verified integrations are enabled.</p></div></div><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">DISCOVER & EARN</div><h2>Offerwalls</h2><p>Sponsored activities, app offers and eligible milestones.</p></div><span class="offers-count">04 PROVIDERS</span></div><div class="offers-grid">'+card("TOROX","OFFERWALL","T","Explore sponsored activities and partner offers.","offer-torox")+card("lootably","OFFERWALL","✦","Browse partner campaigns and eligible activities.","offer-lootably")+card("ayeT-Studios","OFFERWALL","AY","Discover mobile and web offer campaigns.","offer-ayet")+card("timewall","OFFERWALL","time","Explore partner tasks and timed activities.","offer-timewall")+'</div></section><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">SHARE YOUR OPINION</div><h2>Surveys</h2><p>Research questionnaires; each survey has its own eligibility rules.</p></div><span class="offers-count">03 PROVIDERS</span></div><div class="offers-grid offers-grid-three">'+card("CPX RESEARCH","SURVEYS","◒","Answer research surveys when you meet the study requirements.","offer-cpx")+card("Prime Surveys","SURVEYS","P","Participate in available market research questionnaires.","offer-prime")+card("polltastic","SURVEYS","✓","Share feedback through survey opportunities.","offer-polltastic")+'</div></section><section class="offers-category"><div class="offers-section-heading"><div><div class="eyebrow">COMMUNITY TASKS</div><h2>Socials</h2><p>Community activities from ROW.GG social channels.</p></div><span class="offers-count">03 TASKS</span></div><div class="offers-grid offers-grid-three">'+card("YouTube","SOCIAL TASK","▶","Community video and channel activities.","offer-youtube")+card("Instagram","SOCIAL TASK","◎","Community updates and social activities.","offer-instagram")+card("Discord","SOCIAL TASK","◉","ROW.GG community activities and announcements.","offer-discord")+'</div></section><p class="minigames-footnote">Live offers, completion verification and RC payouts are not active until provider integrations are configured and tested.</p></section>';
-}
-function initOffers(){loadWalletBalance()}
 
   function showLogoutModal() {
   if (document.querySelector("#logout-modal")) return;
@@ -340,7 +334,7 @@ async function detail(slug,base="/products",items=products){
  const p=items.find(x=>x.slug===slug);
  if(!p){app.innerHTML='<p>Product not found. <a href="/products">Back to products</a></p>';return}
  if(slug.toLowerCase()==="roclips"){
-  app.innerHTML=`<section class="detail roclips-detail"><div class="detailart"><div class="detail-logo-box"><span class="logo-monogram">R</span><img src="images/app13.png" alt="ROCLIPS" onerror="this.style.display='none'"></div><div class="detail-glow"></div></div><div class="detail-info"><div class="eyebrow">ROW.GG / ROCLIPS</div><h1>ROCLIPS</h1><p>${esc(p.desc)}</p><div class="product-facts"><span><i></i> Windows desktop app</span><span>ROW.GG quest integration</span></div><h2>ROCLIPS project</h2><p>Open the ROCLIPS project page to view its source and setup information. Connect your installation from the app's Settings page using a one-time code from ROW.GG Quests.</p><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View ROCLIPS ↗</a><a class="btn ghost" href="/Minigames/quests">ROCLIPS Quests</a></div></section>`;
+  app.innerHTML=`<section class="detail roclips-detail"><div class="detailart"><div class="detail-logo-box"><span class="logo-monogram">R</span><img src="images/app13.png" alt="ROCLIPS" onerror="this.style.display='none'"></div><div class="detail-glow"></div></div><div class="detail-info"><div class="eyebrow">ROW.GG / ROCLIPS</div><h1>ROCLIPS</h1><p>${esc(p.desc)}</p><div class="product-facts"><span><i></i> Windows desktop app</span><span>ROW.GG quest integration</span></div><h2>ROCLIPS project</h2><p>Open the ROCLIPS project page to view its source and setup information. Connect your installation from the app's Settings page using a one-time code from ROW.GG Quests.</p><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View ROCLIPS ↗</a><a class="btn ghost" href="/Quests/roclips">ROCLIPS Quests</a></div></section>`;
   revealElements();
   return;
  }
@@ -773,18 +767,9 @@ async function handleDiscordReturn(){
 }
 
 function arcadeShopPage(){
- const tabs='<div class="arcade-tabs"><a href="/Minigames">Offers</a><a href="/Minigames/quests">ROCLIPS Quests</a><a class="active" href="/Minigames/shop">Shop</a></div>';
- return '<section class="catalog minigames-page"><div class="arcade-page-top">'+tabs+'</div><div class="minigames-hero"><div><div class="eyebrow">ROW.GG REWARDS / SHOP</div><h1>Upgrade your<br><span class="gradient">arcade style.</span></h1><p>Fixed cosmetic products for your profile. Each item is described before selection.</p><div class="minigames-hero-tags"><span>COSMETICS</span><span>FIXED ITEMS</span><span>NO RANDOM PAID REWARDS</span></div><div class="rc-wallet-card"><div class="rc-wallet-icon">◈</div><div class="rc-wallet-copy"><span>YOUR ROW COINS</span><strong id="rc-balance-value">'+(user?"Loading...":"Sign in to view")+'</strong><small>Available account balance</small></div><span class="rc-wallet-label">RC WALLET</span></div></div><div class="arcade-hero-art"><div class="arcade-orbit"></div><div class="arcade-core">🛍️</div></div></div><div class="minigames-section-head"><div><div class="eyebrow">ROW.GG COLLECTION</div><h2>Featured <span class="gradient">products.</span></h2></div></div><div class="arcade-shop-grid"><article class="arcade-product-card"><div class="arcade-product-art scratch-product-art"><span>✦</span><b>SCRATCH</b><small>PROFILE THEME</small></div><div class="arcade-product-info"><span class="minigame-type">COSMETIC THEME</span><h3>Scratch Card</h3><p>A fixed scratch-card inspired profile and game-table theme. It does not reveal random rewards.</p><button class="mini-primary" data-shop-preview="scratch">Preview product</button></div></article><article class="arcade-product-card"><div class="arcade-product-art mystery-product-art"><span>◇</span><b>MYSTERY</b><small>PROFILE THEME</small></div><div class="arcade-product-info"><span class="minigame-type">COSMETIC THEME</span><h3>Mystery Box</h3><p>A fixed mystery-box inspired profile and game-table theme. The cosmetic is shown before selection.</p><button class="mini-primary" data-shop-preview="mystery">Preview product</button></div></article></div><p class="minigames-footnote">Product previews only. No checkout or RC purchases are enabled.</p></section>';
+ const tabs='<div class="arcade-tabs"><a href="/Quests/roclips">ROCLIPS Quests</a><a class="active" href="/Quests/shop">Shop</a></div>';
+ return '<section class="catalog minigames-page offers-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow">ROW.GG / SHOP</div><h1>Shopable products<br><span class="gradient">are coming soon.</span></h1><p>We are preparing the ROW.GG shop. Products will appear here when the shop is ready.</p></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div></div></div></section>';
 }
-function initArcadeShop(){
- loadWalletBalance();
- const shop=document.querySelector(".arcade-shop-grid");
- if(shop)shop.addEventListener("click",e=>{
-  const button=e.target.closest("[data-shop-preview]");
-  if(button)toast("Cosmetic preview selected. Shop checkout is not enabled.");
- });
-}
-
 async function render() {
   const p = location.pathname.replace(/\/+$/, "") || "/";
   const lower = p.toLowerCase();
@@ -797,6 +782,8 @@ async function render() {
     lower === "/free-fire/products" ||
     lower === "/minigames" ||
     lower.startsWith("/minigames/") ||
+    lower === "/quests" ||
+    lower.startsWith("/quests/") ||
     ["/faq", "/terms", "/privacy", "/purchase/vip"].includes(lower);
 
   if (protectedRoute && !user) {
@@ -811,22 +798,25 @@ async function render() {
   if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
-    await catalog("/products", products, "Explore <span class='gradient'>all apps.</span>", "Browse every application available across ROW.GG games.");
+    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">ROW.GG / PRODUCTS</div><h1>Products <span class="gradient">are coming soon.</span></h1><div class="game-empty-state">Shopable Products Are comeing soon</div></section>';
   } else if (lower === "/roblox/products") {
-    await catalog("/Roblox/products", robloxProducts, "Roblox <span class='gradient'>applications.</span>", "Explore applications for the Roblox community.");
+    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">ROW.GG / PRODUCTS</div><h1>Products <span class="gradient">are coming soon.</span></h1><div class="game-empty-state">Shopable Products Are comeing soon</div></section>';
   } else if (lower === "/free-fire/products") {
-    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">Free Fire collection</div><h1>Free Fire <span class="gradient">applications.</span></h1><div class="game-empty-state">Sorry, there are no applications available.</div></section>';
+    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">ROW.GG / PRODUCTS</div><h1>Products <span class="gradient">are coming soon.</span></h1><div class="game-empty-state">Shopable Products Are comeing soon</div></section>';
   } else if (detailPage) {
     await detail(p.split("/").pop(), robloxCatalog ? "/Roblox/products" : "/products", robloxCatalog ? robloxProducts : products);
-  } else if (lower === "/minigames") {
-    app.innerHTML = offersPage();
-    initOffers();
-  } else if (lower === "/minigames/quests") {
+  } else if (lower === "/quests" || lower === "/quests/roclips") {
+    app.innerHTML = roclipsQuestsPage();
+    initRoclipsQuests();
+  } else if (lower === "/quests/shop") {
+    app.innerHTML = arcadeShopPage();
+  } else if (lower === "/minigames" || lower === "/minigames/quests") {
+    history.replaceState({}, "", "/Quests/roclips");
     app.innerHTML = roclipsQuestsPage();
     initRoclipsQuests();
   } else if (lower === "/minigames/shop") {
+    history.replaceState({}, "", "/Quests/shop");
     app.innerHTML = arcadeShopPage();
-    initArcadeShop();
   } else if (lower === "/privacy") {
     policyPage("privacy");
   } else if (lower === "/terms") {
@@ -1075,7 +1065,7 @@ document.querySelector("#site-menu-logout").onclick = () => {
   closeSiteMenu();
   showLogoutModal();
 };
-document.querySelector("#sidebar-minigames").onclick = () => { closeSiteMenu(); history.pushState({}, "", "/Minigames"); render(); };
+document.querySelector("#sidebar-minigames").onclick = () => { closeSiteMenu(); history.pushState({}, "", "/Quests/roclips"); render(); };
 document.addEventListener("click", event => {
   if (event.target.closest("#site-menu a")) closeSiteMenu();
   else if (!event.target.closest(".site-menu-wrap")) closeSiteMenu();
