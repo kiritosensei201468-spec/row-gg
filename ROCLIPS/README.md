@@ -11,7 +11,7 @@ The source archive supplied for this integration is available in this conversati
 3. Generate a one-time pairing code.
 4. In ROCLIPS, open **Settings → ROW.GG account**, enter the code, and select **Connect**.
 
-The pairing code expires after 10 minutes and can only be used once. The app stores its device token using Windows DPAPI. Quest rewards are calculated and credited by the ROW.GG server.
+The pairing code expires after 10 minutes and can only be used once. The app stores its device token using Windows DPAPI. Quest rewards are calculated and credited by the ROW.GG server. The server checks the linked installation, event IDs, cooldowns and quest eligibility; activity details such as recording duration are reported by the desktop app.
 
 ## Build requirements
 
