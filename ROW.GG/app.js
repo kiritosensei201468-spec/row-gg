@@ -817,11 +817,11 @@ async function render() {
   if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
-    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">ROW.GG / PRODUCTS</div><h1>Products <span class="gradient">are coming soon.</span></h1><div class="game-empty-state">Shopable Products Are comeing soon</div></section>';
+    await catalog("/products", products, "Explore <span class='gradient'>all apps.</span>", "Browse every application available across ROW.GG games.");
   } else if (lower === "/roblox/products") {
-    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">ROW.GG / PRODUCTS</div><h1>Products <span class="gradient">are coming soon.</span></h1><div class="game-empty-state">Shopable Products Are comeing soon</div></section>';
+    await catalog("/Roblox/products", robloxProducts, "Roblox <span class='gradient'>applications.</span>", "Explore applications for the Roblox community.");
   } else if (lower === "/free-fire/products") {
-    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">ROW.GG / PRODUCTS</div><h1>Products <span class="gradient">are coming soon.</span></h1><div class="game-empty-state">Shopable Products Are comeing soon</div></section>';
+    app.innerHTML = '<section class="catalog empty-catalog"><div class="eyebrow">Free Fire collection</div><h1>Free Fire <span class="gradient">applications.</span></h1><div class="game-empty-state">Sorry, there are no applications available.</div></section>';
   } else if (detailPage) {
     await detail(p.split("/").pop(), robloxCatalog ? "/Roblox/products" : "/products", robloxCatalog ? robloxProducts : products);
   } else if (lower === "/quests" || lower === "/quests/roclips") {
