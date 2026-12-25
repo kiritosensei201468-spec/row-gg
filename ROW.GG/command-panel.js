@@ -20,6 +20,30 @@ function panelRole(user){
  return role==="owner"?"Owner":role==="administrator"?"Administrator":"";
 }
 function panelIcon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+panelIcons[key]+'</svg>'}
+
+function panelQuestsPage(role){
+ return '<section class="cp-shell" id="cp-quests"><a class="cp-back" href="/command-panel">← Command Panel</a>'+
+ '<div class="cp-heading"><div><h1>Quest Management</h1><p>Create and manage ROW.GG and ROCLIPS quests and RC rewards.</p></div><span class="cp-role">'+role+'</span></div>'+
+ '<div class="cp-quest-toolbar"><label class="cp-search-wrap"><span>⌕</span><input id="cp-quest-search" type="search" maxlength="80" placeholder="Search quests by title, ID or event…" autocomplete="off"></label>'+
+ '<button class="cp-refresh" id="cp-quest-refresh" type="button">↻ Refresh</button><button class="cp-quest-add" id="cp-quest-add" type="button">＋ Add quest</button></div>'+
+ '<div class="cp-quest-filters"><select id="cp-quest-category"><option value="">All categories</option></select><select id="cp-quest-status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="cp-quest-count">Loading quests…</span></div>'+
+ '<div class="cp-quest-list" id="cp-quest-list"><div class="cp-users-empty">Loading quests…</div></div>'+
+ '<div class="cp-quest-editor" id="cp-quest-editor" hidden><div class="cp-quest-editor-head"><div><div class="eyebrow">QUEST CONFIGURATION</div><h2 id="cp-quest-editor-title">Add quest</h2></div><button type="button" id="cp-quest-close" aria-label="Close editor">✕</button></div>'+
+ '<form id="cp-quest-form"><div class="cp-quest-form-grid">'+
+ '<label>Quest ID<input id="cp-q-id" name="id" maxlength="64" placeholder="example-first-quest" required></label>'+
+ '<label>Quest title<input id="cp-q-title" name="title" maxlength="80" placeholder="First steps" required></label>'+
+ '<label class="wide">Description<textarea id="cp-q-description" name="description" maxlength="240" rows="2" placeholder="Describe what the member needs to do." required></textarea></label>'+
+ '<label>Category<input id="cp-q-category" name="category" maxlength="24" list="cp-quest-categories" placeholder="ROCLIPS" required><datalist id="cp-quest-categories"><option value="ROCLIPS"><option value="DAILY"><option value="WEEKLY"><option value="WEBSITE"><option value="ACCOUNT"><option value="MILESTONES"></datalist></label>'+
+ '<label>Event type<select id="cp-q-event" name="event_type" required><option value="app_open">Open ROCLIPS</option><option value="clip_saved">Save clip</option><option value="clip_15s">Create 15-second clip</option><option value="clip_exported">Export clip</option><option value="website_visit">Visit ROW.GG</option><option value="page_visit">Visit pages</option><option value="first_review">First product review</option><option value="review_submitted">Submit a review</option><option value="discord_connected">Connect Discord</option><option value="roblox_connected">Connect Roblox</option><option value="creator_journey">Save and export clip</option><option value="milestone_claims_5">Complete 5 quests</option><option value="milestone_claims_15">Complete 15 quests</option><option value="milestone_claims_30">Complete 30 quests</option><option value="milestone_rc_50">Earn 50 RC</option></select></label>'+
+ '<label>Target count<input id="cp-q-target" name="target_count" type="number" min="1" max="1000000" step="1" value="1" required></label>'+
+ '<label>RC reward<input id="cp-q-reward" name="reward_rc" type="number" min="1" max="1000000000" step="1" value="1" required></label>'+
+ '<label>Reset period<select id="cp-q-period" name="period"><option value="lifetime">Lifetime (one-time)</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>'+
+ '<label>Sort order<input id="cp-q-sort" name="sort_order" type="number" min="0" max="100000" step="1" value="100"></label>'+
+ '<label class="cp-quest-active"><input id="cp-q-active" name="active" type="checkbox" checked> Quest is active and visible to members</label>'+
+ '</div><div class="cp-quest-form-actions"><span id="cp-quest-form-status" role="status"></span><button type="button" id="cp-quest-cancel">Cancel</button><button type="submit" id="cp-quest-save">Save quest</button></div></form></div>'+
+ '<p class="cp-users-note">Inactive quests are archived from the member-facing quest list. Existing claims and reward history are preserved; quests cannot be permanently deleted here.</p></section>';
+}
+
 function panelUsersPage(role){
  return '<section class="cp-shell" id="cp-users"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>User Management</h1><p>Search ROW.GG members and inspect their account information.</p></div><span class="cp-role">'+role+'</span></div>'+
  '<div class="cp-users-toolbar"><label class="cp-search-wrap"><span>⌕</span><input id="cp-user-search" type="search" maxlength="80" placeholder="Search email, username, Roblox, Discord or user ID…" autocomplete="off"></label><button class="cp-refresh" id="cp-user-refresh" type="button">↻ Refresh</button></div>'+
@@ -33,6 +57,7 @@ function panelPage(role,slug){
  const section=panelSections.find(x=>x[0]===slug);
  if(slug && !section)return '<section class="cp-shell"><h1>Section not found</h1><a href="/command-panel">Back to Command Panel</a></section>';
  if(slug==="users")return panelUsersPage(role);
+ if(slug==="quests")return panelQuestsPage(role);
  if(section)return '<section class="cp-shell"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>'+section[1]+'</h1><p>'+section[2]+'</p></div><span class="cp-role">'+role+'</span></div><div class="cp-placeholder">This section is ready for its features to be designed.</div></section>';
  return '<section class="cp-shell"><div class="cp-heading"><div><div class="cp-brand">ROW.GG</div><h1>Command Panel</h1><p>ROW.GG management dashboard</p></div><span class="cp-role">'+role+'</span></div><div class="cp-grid">'+panelSections.map(([key,title,desc])=>'<a class="cp-card" href="/command-panel/'+key+'"><span class="cp-icon">'+panelIcon(key)+'</span><span class="cp-copy"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="cp-arrow">›</span></a>').join('')+'</div></section>';
 }
