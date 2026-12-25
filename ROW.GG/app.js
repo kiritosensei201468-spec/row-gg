@@ -808,6 +808,25 @@ function arcadeShopPage(){
  const tabs='<div class="arcade-tabs"><a href="/Quests/roclips">ROCLIPS Quests</a><a class="active" href="/Quests/shop">Shop</a></div>';
  return '<section class="catalog minigames-page offers-page"><div class="arcade-page-top">'+tabs+'</div><div class="offers-intro"><div><div class="eyebrow">ROW.GG / SHOP</div><h1>Shopable products<br><span class="gradient">are coming soon.</span></h1><p>We are preparing the ROW.GG shop. Products will appear here when the shop is ready.</p></div><div class="offers-hero-art"><div class="offers-orbit"></div><div class="offers-hero-core">✦</div></div></div></section>';
 }
+
+async function renderPublicAnnouncement(){
+ if(!sb||!app)return;
+ const existing=document.querySelector("#rowgg-announcement-banner");
+ if(existing)existing.remove();
+ const {data,error}=await sb.from("rowgg_announcements").select("id,title,message,starts_at,ends_at")
+  .order("starts_at",{ascending:false}).limit(1);
+ if(error||!data?.length)return;
+ const item=data[0],now=Date.now();
+ if(new Date(item.starts_at).getTime()>now||new Date(item.ends_at).getTime()<=now)return;
+ const banner=document.createElement("aside");banner.id="rowgg-announcement-banner";banner.setAttribute("aria-label","ROW.GG announcement");
+ const copy=document.createElement("div");copy.className="announcement-copy";
+ const title=document.createElement("strong");title.textContent=item.title;
+ const message=document.createElement("p");message.textContent=item.message;
+ const close=document.createElement("button");close.type="button";close.setAttribute("aria-label","Dismiss announcement");close.textContent="×";
+ close.onclick=()=>banner.remove();
+ copy.append(title,message);banner.append(copy,close);app.prepend(banner);
+}
+
 async function render() {
   const p = location.pathname.replace(/\/+$/, "") || "/";
   const lower = p.toLowerCase();
@@ -891,6 +910,7 @@ async function render() {
   }
 
   navRender();
+  void renderPublicAnnouncement();
   revealElements();
 }
 function chatMsg(m){
