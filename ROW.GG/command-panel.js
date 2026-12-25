@@ -73,6 +73,15 @@ function panelRolesPage(role){
  '<div class="cp-role-examples"><div class="eyebrow">COMMAND EXAMPLES</div><code>/role info username</code><code>/role set username Moderator</code><code>/role set email@example.com Supporter</code><code>/role remove username</code></div>'+
  '<p class="cp-users-note">All role changes are verified by Supabase on the server and recorded in the ROW.GG admin audit log. You cannot change your own role here, and the last Owner cannot be demoted.</p></section>';
 }
+function panelLogsPage(role){
+ return '<section class="cp-shell" id="cp-logs"><a class="cp-back" href="/command-panel">← Command Panel</a>'+
+ '<div class="cp-heading"><div><h1>Activity Logs</h1><p>Review protected administrative actions and management history.</p></div><span class="cp-role">'+role+'</span></div>'+
+ '<div class="cp-terminal"><div class="cp-terminal-bar"><span class="cp-terminal-dots"><i></i><i></i><i></i></span><span>ROW.GG — ACTIVITY LOG CONSOLE</span><button type="button" id="cp-logs-clear">Clear</button></div>'+
+ '<div class="cp-terminal-output" id="cp-logs-output" role="log" aria-live="polite"><div class="cp-terminal-line cp-terminal-muted">ROW.GG Activity Log Console</div><div class="cp-terminal-line">Type <b>/logs help</b> to see available commands.</div></div>'+
+ '<form class="cp-terminal-input" id="cp-logs-form"><span>›</span><input id="cp-logs-command" type="text" maxlength="400" autocomplete="off" spellcheck="false" placeholder="/logs recent 25" aria-label="Activity log command" required><button type="submit" id="cp-logs-run">Run</button></form></div>'+
+ '<div class="cp-role-examples"><div class="eyebrow">COMMAND EXAMPLES</div><code>/logs recent 25</code><code>/logs search role.set</code><code>/logs search email@example.com</code><code>/logs page 2</code></div>'+
+ '<p class="cp-users-note">Logs are read-only. They include role changes and successful quest/product management actions recorded after Activity Logs was enabled. Older actions are not reconstructed.</p></section>';
+}
 function panelUsersPage(role){
  return '<section class="cp-shell" id="cp-users"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>User Management</h1><p>Search ROW.GG members and inspect their account information.</p></div><span class="cp-role">'+role+'</span></div>'+
  '<div class="cp-users-toolbar"><label class="cp-search-wrap"><span>⌕</span><input id="cp-user-search" type="search" maxlength="80" placeholder="Search email, username, Roblox, Discord or user ID…" autocomplete="off"></label><button class="cp-refresh" id="cp-user-refresh" type="button">↻ Refresh</button></div>'+
@@ -89,6 +98,7 @@ function panelPage(role,slug){
  if(slug==="quests")return panelQuestsPage(role);
  if(slug==="products")return panelProductsPage(role);
  if(slug==="roles")return panelRolesPage(role);
+ if(slug==="logs")return panelLogsPage(role);
  if(section)return '<section class="cp-shell"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>'+section[1]+'</h1><p>'+section[2]+'</p></div><span class="cp-role">'+role+'</span></div><div class="cp-placeholder">This section is ready for its features to be designed.</div></section>';
  return '<section class="cp-shell"><div class="cp-heading"><div><div class="cp-brand">ROW.GG</div><h1>Command Panel</h1><p>ROW.GG management dashboard</p></div><span class="cp-role">'+role+'</span></div><div class="cp-grid">'+panelSections.map(([key,title,desc])=>'<a class="cp-card" href="/command-panel/'+key+'"><span class="cp-icon">'+panelIcon(key)+'</span><span class="cp-copy"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="cp-arrow">›</span></a>').join('')+'</div></section>';
 }
