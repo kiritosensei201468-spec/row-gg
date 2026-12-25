@@ -85,7 +85,7 @@ function getLoginDestination() {
     if (destination.origin !== location.origin) return "/products";
 
     const path = destination.pathname.replace(/\/+$/, "") || "/";
-    const allowed = /^(?:\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/quests(?:\/(?:shop|roclips))?|\/minigames(?:\/(?:quests|shop))?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
+    const allowed = /^(?:\/command-panel(?:\/(?:users|quests|products|roles|logs|commands))?|\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/quests(?:\/(?:shop|roclips))?|\/minigames(?:\/(?:quests|shop))?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
     return allowed ? path + destination.search + destination.hash : "/products";
   } catch {
     return "/products";
@@ -226,6 +226,8 @@ async function initRoclipsQuests(){
   modal.querySelector(".logout-cancel").focus();
 }
 function navRender(){
+ const panelLink=document.querySelector("#sidebar-command-panel");
+ if(panelLink)panelLink.hidden=!panelRole(user);
  if(!user){nav.innerHTML='<a class="nav-login" href="/log-in">Log in</a>';}
  else {nav.innerHTML='<a class="vip-nav" href="/purchase/Vip">VIP</a>';}
  const rowggName=displayName();
@@ -791,6 +793,7 @@ async function render() {
   const robloxCatalog = lower === "/roblox/products" || lower.startsWith("/roblox/products/");
   const detailPage = lower.startsWith("/products/") || lower.startsWith("/roblox/products/");
   const protectedRoute =
+    lower === "/command-panel" || lower.startsWith("/command-panel/") ||
     rootCatalog ||
     robloxCatalog ||
     lower === "/free-fire/products" ||
@@ -814,7 +817,11 @@ async function render() {
     void recordWebQuestEvent("page_visit",lower);
   }
 
-  if (p === "/") {
+  if (lower === "/command-panel" || lower.startsWith("/command-panel/")) {
+    const role=panelRole(user);
+    const slug=lower.slice("/command-panel".length).replace(/^\//,"");
+    app.innerHTML=role ? panelPage(role,slug) : '<section class="cp-shell"><h1>Page not available</h1><a href="/">Back to Home</a></section>';
+  } else if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
     await catalog("/products", products, "Explore <span class='gradient'>all apps.</span>", "Browse every application available across ROW.GG games.");
