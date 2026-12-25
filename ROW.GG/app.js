@@ -846,6 +846,7 @@ async function render() {
     if(role && slug==="users") await initPanelUsers();
     if(role && slug==="quests") await initPanelQuests();
     if(role && slug==="products") await initPanelProducts();
+    if(role && slug==="roles") await initPanelRoles();
   } else if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
@@ -1359,6 +1360,62 @@ async function initPanelProducts(){
  await load();
 }
 
+async function initPanelRoles(){
+ const root=document.querySelector("#cp-roles");if(!root)return;
+ const output=root.querySelector("#cp-role-output"),form=root.querySelector("#cp-role-form"),input=root.querySelector("#cp-role-command"),run=root.querySelector("#cp-role-run");
+ const add=(value,kind="")=>{
+  const line=document.createElement("div");line.className="cp-terminal-line"+(kind?" cp-terminal-"+kind:"");line.textContent=value;output.appendChild(line);output.scrollTop=output.scrollHeight;
+ };
+ const request=async(action,values={})=>{
+  if(!sb||!user)throw new Error("Sign in required.");
+  const {data,error}=await sb.functions.invoke("rowgg-admin",{body:{action,...values}});
+  if(error||data?.error){let message=data?.error||error?.message||"Admin request failed.";if(error?.context){try{message=(await error.context.clone().json())?.error||message}catch{}}throw new Error(message)}
+  return data;
+ };
+ const help=()=>{
+  add("Available commands:","success");
+  add("/role help                         Show this help");
+  add("/role list                         List available roles");
+  add("/role info <username|email|id>      Inspect an account's current role");
+  add("/role set <username|email|id> <role> Assign a role");
+  add("/role remove <username|email|id>    Set the account back to Member");
+  add("Roles: Owner, Administrator, Moderator, Supporter, Giveaway Manager, Member");
+  add("Role names containing spaces may be quoted, e.g. \"Giveaway Manager\".");
+ };
+ const execute=async(raw)=>{
+  const trimmed=raw.trim();if(!trimmed)return;
+  add("› "+trimmed,"command");
+  const parts=trimmed.match(/(?:[^\s"]+|"[^"]*")+/g)||[];
+  const tokens=parts.map(part=>part.replace(/^"|"$/g,""));
+  if(tokens[0]?.toLowerCase()!=="/role"){add("Unknown command. Commands must start with /role. Type /role help.","error");return}
+  const sub=(tokens[1]||"help").toLowerCase();
+  if(sub==="help"){help();return}
+  if(sub==="list"){
+   add("Available roles: Owner, Administrator, Moderator, Supporter, Giveaway Manager, Member","success");
+   add("Permission: Owner manages all roles. Administrator manages Moderator, Supporter, Giveaway Manager and Member.");return;
+  }
+  if(sub==="info"){
+   if(!tokens[2]){add("Usage: /role info <username|email|user-id>","error");return}
+   try{const result=await request("role_lookup",{target:tokens[2]});const u=result.user;add("Account: "+(u.username||"No username")+" · "+(u.email||u.id),"success");add("User ID: "+u.id);add("Current role: "+u.role)}
+   catch(error){add(error.message,"error")}return;
+  }
+  if(sub==="set"||sub==="remove"){
+   const target=tokens[2],role=sub==="remove"?"Member":tokens.slice(3).join(" ");
+   if(!target||!role){add("Usage: /role set <username|email|user-id> <role>","error");return}
+   const canonical=["Owner","Administrator","Moderator","Supporter","Giveaway Manager","Member"].find(value=>value.toLowerCase()===role.toLowerCase());
+   if(!canonical){add("Unknown role. Type /role list to see valid roles.","error");return}
+   if(!confirm((sub==="remove"?"Set":"Assign")+" "+target+" to the "+canonical+" role?"))return;
+   run.disabled=true;
+   try{const result=await request("role_set",{target,role:canonical});add(result.message,"success");if(result.audit_logged===false)add("Warning: the role changed, but its audit entry could not be saved.","error")}
+   catch(error){add(error.message,"error")}
+   finally{run.disabled=false}
+   return;
+  }
+  add("Unknown /role subcommand. Type /role help.","error");
+ };
+ form.onsubmit=async event=>{event.preventDefault();const value=input.value;input.value="";await execute(value)};
+ root.querySelector("#cp-role-clear").onclick=()=>{output.innerHTML="";add("Terminal cleared. Type /role help to continue.","muted")};
+}
 })();
 
 
