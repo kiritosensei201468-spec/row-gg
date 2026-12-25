@@ -819,7 +819,7 @@ async function render() {
 
   if (lower === "/command-panel" || lower.startsWith("/command-panel/")) {
     const role=panelRole(user);
-    const slug=lower.slice("/command-panel".length).replace(/^\\//,"");
+    const slug=lower.slice("/command-panel".length).replace(/^\//,"");
     app.innerHTML=role ? panelPage(role,slug) : '<section class="cp-shell"><h1>Page not available</h1><a href="/">Back to Home</a></section>';
   } else if (p === "/") {
     app.innerHTML = home();
