@@ -86,3 +86,23 @@
 /* Product Management */
 #cp-products .cp-quest-card{align-items:center}
 @media(max-width:700px){#cp-products .cp-quest-card{align-items:flex-start}}
+
+/* Role Management Terminal */
+#cp-roles .cp-role-guide{border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px;padding:18px;margin:20px 0;background:rgba(255,255,255,.025)}
+#cp-roles .cp-role-pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#cp-roles .cp-role-pills span{border:1px solid rgba(180,120,255,.28);background:rgba(150,90,230,.09);padding:6px 10px;border-radius:999px;font-size:12px}
+#cp-roles .cp-role-guide p{color:var(--muted,#a6a6b3);font-size:13px;margin:10px 0 0}
+#cp-roles .cp-terminal{border:1px solid rgba(180,120,255,.3);border-radius:16px;overflow:hidden;background:#09090d;margin:20px 0;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+#cp-roles .cp-terminal-bar{height:44px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#15141c;color:#aaa;font-size:11px;letter-spacing:.1em}
+#cp-roles .cp-terminal-dots{display:flex;gap:5px}#cp-roles .cp-terminal-dots i{width:8px;height:8px;border-radius:50%;background:#555;display:block}
+#cp-roles .cp-terminal-bar button{margin-left:auto;background:transparent;border:0;color:#aaa;cursor:pointer}
+#cp-roles .cp-terminal-output{height:280px;overflow:auto;padding:16px;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:#dedbe7;white-space:pre-wrap;overflow-wrap:anywhere}
+#cp-roles .cp-terminal-line{margin:2px 0}#cp-roles .cp-terminal-muted{color:#8f899d}#cp-roles .cp-terminal-command{color:#d3a3ff}#cp-roles .cp-terminal-success{color:#a5e6bc}#cp-roles .cp-terminal-error{color:#ff9b9b}
+#cp-roles .cp-terminal-input{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.09);color:#c58cff}
+#cp-roles .cp-terminal-input input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+#cp-roles .cp-terminal-input button{background:#8b4ed0;color:white;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+#cp-roles .cp-terminal-input button:disabled{opacity:.5;cursor:wait}
+#cp-roles .cp-role-examples{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:18px 0}
+#cp-roles .cp-role-examples .eyebrow{width:100%}
+#cp-roles .cp-role-examples code{font-size:11px;border:1px solid rgba(255,255,255,.1);padding:7px 9px;border-radius:8px;color:#d4b2f7}
+@media(max-width:600px){#cp-roles .cp-terminal-output{height:240px;padding:12px}#cp-roles .cp-terminal-input{padding:10px}}
