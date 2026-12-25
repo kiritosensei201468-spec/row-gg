@@ -82,6 +82,18 @@ function panelLogsPage(role){
  '<div class="cp-role-examples"><div class="eyebrow">COMMAND EXAMPLES</div><code>/logs recent 25</code><code>/logs search role.set</code><code>/logs search email@example.com</code><code>/logs page 2</code></div>'+
  '<p class="cp-users-note">Logs are read-only. They include role changes and successful quest/product management actions recorded after Activity Logs was enabled. Older actions are not reconstructed.</p></section>';
 }
+
+function panelCommandsPage(role){
+ return '<section class="cp-shell" id="cp-commands"><a class="cp-back" href="/command-panel">← Command Panel</a>'+
+ '<div class="cp-heading"><div><h1>Commands</h1><p>Run approved ROW.GG announcements and RC rain events.</p></div><span class="cp-role">'+role+'</span></div>'+
+ '<div class="cp-command-notice"><strong>Protected command runner</strong><span>Every command is checked by Supabase. Changes require confirmation and are written to the admin audit log.</span></div>'+
+ '<div class="cp-terminal"><div class="cp-terminal-bar"><span class="cp-terminal-dots"><i></i><i></i><i></i></span><span>ROW.GG — COMMAND RUNNER</span><button type="button" id="cp-command-clear">Clear</button></div>'+
+ '<div class="cp-terminal-output" id="cp-command-output" role="log" aria-live="polite"><div class="cp-terminal-line cp-terminal-muted">ROW.GG Command Console</div><div class="cp-terminal-line">Type <b>/commands help</b> to see available commands.</div></div>'+
+ '<form class="cp-terminal-input" id="cp-command-form"><span>›</span><input id="cp-command-input" type="text" maxlength="1800" autocomplete="off" spellcheck="false" placeholder="/commands help" aria-label="ROW.GG command" required><button type="submit" id="cp-command-run">Run</button></form></div>'+
+ '<div class="cp-role-examples"><div class="eyebrow">QUICK EXAMPLES</div><code>/announce list</code><code>/rain list</code><code>/commands help</code></div>'+
+ '<p class="cp-users-note">Rain eligibility: members who send at least one Global Chat message during the event window. The RC pool is divided evenly; any remainder is distributed one RC at a time. Settlement is manual after the end time. No paid entry, wagering or random winner selection.</p></section>';
+}
+
 function panelUsersPage(role){
  return '<section class="cp-shell" id="cp-users"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>User Management</h1><p>Search ROW.GG members and inspect their account information.</p></div><span class="cp-role">'+role+'</span></div>'+
  '<div class="cp-users-toolbar"><label class="cp-search-wrap"><span>⌕</span><input id="cp-user-search" type="search" maxlength="80" placeholder="Search email, username, Roblox, Discord or user ID…" autocomplete="off"></label><button class="cp-refresh" id="cp-user-refresh" type="button">↻ Refresh</button></div>'+
@@ -99,6 +111,7 @@ function panelPage(role,slug){
  if(slug==="products")return panelProductsPage(role);
  if(slug==="roles")return panelRolesPage(role);
  if(slug==="logs")return panelLogsPage(role);
+ if(slug==="commands")return panelCommandsPage(role);
  if(section)return '<section class="cp-shell"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>'+section[1]+'</h1><p>'+section[2]+'</p></div><span class="cp-role">'+role+'</span></div><div class="cp-placeholder">This section is ready for its features to be designed.</div></section>';
  return '<section class="cp-shell"><div class="cp-heading"><div><div class="cp-brand">ROW.GG</div><h1>Command Panel</h1><p>ROW.GG management dashboard</p></div><span class="cp-role">'+role+'</span></div><div class="cp-grid">'+panelSections.map(([key,title,desc])=>'<a class="cp-card" href="/command-panel/'+key+'"><span class="cp-icon">'+panelIcon(key)+'</span><span class="cp-copy"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="cp-arrow">›</span></a>').join('')+'</div></section>';
 }
