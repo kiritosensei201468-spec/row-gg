@@ -1187,6 +1187,89 @@ async function initPanelUsers(){
  await load();
 }
 
+
+async function initPanelQuests(){
+ const root=document.querySelector("#cp-quests");if(!root)return;
+ const $=id=>root.querySelector("#"+id);
+ const list=$("cp-quest-list"),count=$("cp-quest-count"),search=$("cp-quest-search"),categoryFilter=$("cp-quest-category"),statusFilter=$("cp-quest-status"),editor=$("cp-quest-editor"),form=$("cp-quest-form"),formStatus=$("cp-quest-form-status");
+ let quests=[],editingId=null;
+ const safe=v=>esc(v??"—");
+ const eventLabels={app_open:"Open ROCLIPS",clip_saved:"Save clip",clip_15s:"Create 15-second clip",clip_exported:"Export clip",website_visit:"Visit ROW.GG",page_visit:"Visit pages",first_review:"First review",review_submitted:"Submit review",discord_connected:"Connect Discord",roblox_connected:"Connect Roblox",creator_journey:"Save and export clip",milestone_claims_5:"Complete 5 quests",milestone_claims_15:"Complete 15 quests",milestone_claims_30:"Complete 30 quests",milestone_rc_50:"Earn 50 RC"};
+ const val=id=>$(id).value;
+ function populateCategories(){
+  const current=categoryFilter.value;
+  const cats=[...new Set(quests.map(q=>q.category))].sort();
+  categoryFilter.innerHTML='<option value="">All categories</option>'+cats.map(c=>'<option value="'+safe(c)+'">'+safe(c)+'</option>').join("");
+  categoryFilter.value=cats.includes(current)?current:"";
+ }
+ function render(){
+  const q=search.value.trim().toLowerCase(),cat=categoryFilter.value,state=statusFilter.value;
+  const filtered=quests.filter(item=>{
+   const match=[item.id,item.title,item.description,item.category,item.event_type].join(" ").toLowerCase().includes(q);
+   return match&&(!cat||item.category===cat)&&(!state||(state==="active"&&item.active)||(state==="inactive"&&!item.active));
+  });
+  count.textContent=filtered.length+" of "+quests.length+" quests";
+  if(!filtered.length){list.innerHTML='<div class="cp-users-empty">No quests match these filters.</div>';return}
+  list.innerHTML=filtered.map(item=>'<article class="cp-quest-card '+(item.active?"":"is-inactive")+'"><div class="cp-quest-card-main"><div class="cp-quest-card-top"><span class="cp-user-pill">'+safe(item.category)+'</span><span class="cp-quest-state '+(item.active?"active":"inactive")+'">'+(item.active?"ACTIVE":"INACTIVE")+'</span></div><h3>'+safe(item.title)+'</h3><p>'+safe(item.description)+'</p><div class="cp-quest-meta"><span>'+safe(eventLabels[item.event_type]||item.event_type)+'</span><span>Target: '+safe(item.target_count)+'</span><span>＋'+safe(item.reward_rc)+' RC</span><span>'+safe(item.period)+'</span><span>ID: '+safe(item.id)+'</span></div></div><div class="cp-quest-card-actions"><button type="button" data-edit-quest="'+safe(item.id)+'">Edit</button><button type="button" data-toggle-quest="'+safe(item.id)+'">'+(item.active?"Deactivate":"Activate")+'</button></div></article>').join("");
+  list.querySelectorAll("[data-edit-quest]").forEach(b=>b.onclick=()=>openEditor(quests.find(q=>q.id===b.dataset.editQuest)));
+  list.querySelectorAll("[data-toggle-quest]").forEach(b=>b.onclick=()=>toggleQuest(quests.find(q=>q.id===b.dataset.toggleQuest)));
+ }
+ async function request(action,values={}){
+  if(!sb||!user)throw new Error("Sign in required.");
+  const {data,error}=await sb.functions.invoke("rowgg-admin",{body:{action,...values}});
+  if(error||data?.error){let message=data?.error||error?.message||"Admin request failed.";if(error?.context){try{message=(await error.context.clone().json())?.error||message}catch{}}throw new Error(message)}
+  return data;
+ }
+ async function load(){
+  list.innerHTML='<div class="cp-users-empty">Loading quests…</div>';count.textContent="Loading…";
+  try{const data=await request("list_quests");quests=data.quests||[];populateCategories();render()}
+  catch(e){list.innerHTML='<div class="cp-users-empty">'+safe(e.message)+'</div>';count.textContent="Could not load quests"}
+ }
+ function openEditor(item){
+  editingId=item?.id||null;
+  $("cp-quest-editor-title").textContent=editingId?"Edit quest":"Add quest";
+  $("cp-q-id").disabled=Boolean(editingId);
+  $("cp-q-id").value=item?.id||"";
+  $("cp-q-title").value=item?.title||"";
+  $("cp-q-description").value=item?.description||"";
+  $("cp-q-category").value=item?.category||"ROCLIPS";
+  $("cp-q-event").value=item?.event_type||"app_open";
+  $("cp-q-target").value=item?.target_count??1;
+  $("cp-q-reward").value=item?.reward_rc??1;
+  $("cp-q-period").value=item?.period||"lifetime";
+  $("cp-q-sort").value=item?.sort_order??100;
+  $("cp-q-active").checked=item?.active??true;
+  formStatus.textContent="";
+  editor.hidden=false;editor.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function closeEditor(){editor.hidden=true;form.reset();editingId=null}
+ async function toggleQuest(item){
+  if(!item)return;
+  const action=item.active?"deactivate":"activate";
+  if(!confirm((item.active?"Deactivate":"Activate")+' "'+item.title+'"?'))return;
+  try{
+   await request("update_quest",{id:item.id,title:item.title,description:item.description,category:item.category,event_type:item.event_type,target_count:item.target_count,reward_rc:item.reward_rc,period:item.period,sort_order:item.sort_order,active:!item.active});
+   await load();
+  }catch(e){alert(e.message)}
+ }
+ $("cp-quest-add").onclick=()=>openEditor(null);
+ $("cp-quest-refresh").onclick=load;
+ $("cp-quest-close").onclick=closeEditor;
+ $("cp-quest-cancel").onclick=closeEditor;
+ search.oninput=render;categoryFilter.onchange=render;statusFilter.onchange=render;
+ form.onsubmit=async e=>{
+  e.preventDefault();const save=$("cp-quest-save");save.disabled=true;formStatus.textContent="Saving…";
+  const payload={id:val("cp-q-id").trim().toLowerCase(),title:val("cp-q-title").trim(),description:val("cp-q-description").trim(),category:val("cp-q-category").trim().toUpperCase(),event_type:val("cp-q-event"),target_count:Number(val("cp-q-target")),reward_rc:Number(val("cp-q-reward")),period:val("cp-q-period"),sort_order:Number(val("cp-q-sort")),active:$("cp-q-active").checked};
+  try{
+   const data=await request(editingId?"update_quest":"create_quest",payload);
+   formStatus.textContent=data.message||"Saved.";
+   await load();closeEditor();
+  }catch(err){formStatus.textContent=err.message}
+  finally{save.disabled=false}
+ };
+ await load();
+}
+
 })();
 
 
