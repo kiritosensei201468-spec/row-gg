@@ -63,6 +63,16 @@ function panelProductsPage(role){
  '</div><div class="cp-quest-form-actions"><span id="cp-product-form-status" role="status"></span><button type="button" id="cp-product-cancel">Cancel</button><button type="submit" id="cp-product-save">Save product</button></div></form></div>'+
  '<p class="cp-users-note">Deactivating a product hides it from its public catalog without deleting its product record or review history. Image files can be added separately under images/products/ using the product ID.</p></section>';
 }
+function panelRolesPage(role){
+ return '<section class="cp-shell" id="cp-roles"><a class="cp-back" href="/command-panel">← Command Panel</a>'+
+ '<div class="cp-heading"><div><h1>Role Management</h1><p>Manage ROW.GG staff access using secure terminal commands.</p></div><span class="cp-role">'+role+'</span></div>'+
+ '<div class="cp-role-guide"><div class="eyebrow">AVAILABLE ROLES</div><div class="cp-role-pills"><span>Owner</span><span>Administrator</span><span>Moderator</span><span>Supporter</span><span>Giveaway Manager</span><span>Member</span></div><p>Owner has full access. Administrators can manage regular staff roles but cannot assign or change Owner and Administrator accounts.</p></div>'+
+ '<div class="cp-terminal"><div class="cp-terminal-bar"><span class="cp-terminal-dots"><i></i><i></i><i></i></span><span>ROW.GG — ROLE TERMINAL</span><button type="button" id="cp-role-clear">Clear</button></div>'+
+ '<div class="cp-terminal-output" id="cp-role-output" role="log" aria-live="polite"><div class="cp-terminal-line cp-terminal-muted">ROW.GG Role Management Console</div><div class="cp-terminal-line">Type <b>/role help</b> to see available commands.</div></div>'+
+ '<form class="cp-terminal-input" id="cp-role-form"><span>›</span><input id="cp-role-command" type="text" maxlength="400" autocomplete="off" spellcheck="false" placeholder="/role help" aria-label="Role management command" required><button type="submit" id="cp-role-run">Run</button></form></div>'+
+ '<div class="cp-role-examples"><div class="eyebrow">COMMAND EXAMPLES</div><code>/role info username</code><code>/role set username Moderator</code><code>/role set email@example.com Supporter</code><code>/role remove username</code></div>'+
+ '<p class="cp-users-note">All role changes are verified by Supabase on the server and recorded in the ROW.GG admin audit log. You cannot change your own role here, and the last Owner cannot be demoted.</p></section>';
+}
 function panelUsersPage(role){
  return '<section class="cp-shell" id="cp-users"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>User Management</h1><p>Search ROW.GG members and inspect their account information.</p></div><span class="cp-role">'+role+'</span></div>'+
  '<div class="cp-users-toolbar"><label class="cp-search-wrap"><span>⌕</span><input id="cp-user-search" type="search" maxlength="80" placeholder="Search email, username, Roblox, Discord or user ID…" autocomplete="off"></label><button class="cp-refresh" id="cp-user-refresh" type="button">↻ Refresh</button></div>'+
@@ -78,6 +88,7 @@ function panelPage(role,slug){
  if(slug==="users")return panelUsersPage(role);
  if(slug==="quests")return panelQuestsPage(role);
  if(slug==="products")return panelProductsPage(role);
+ if(slug==="roles")return panelRolesPage(role);
  if(section)return '<section class="cp-shell"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>'+section[1]+'</h1><p>'+section[2]+'</p></div><span class="cp-role">'+role+'</span></div><div class="cp-placeholder">This section is ready for its features to be designed.</div></section>';
  return '<section class="cp-shell"><div class="cp-heading"><div><div class="cp-brand">ROW.GG</div><h1>Command Panel</h1><p>ROW.GG management dashboard</p></div><span class="cp-role">'+role+'</span></div><div class="cp-grid">'+panelSections.map(([key,title,desc])=>'<a class="cp-card" href="/command-panel/'+key+'"><span class="cp-icon">'+panelIcon(key)+'</span><span class="cp-copy"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="cp-arrow">›</span></a>').join('')+'</div></section>';
 }
