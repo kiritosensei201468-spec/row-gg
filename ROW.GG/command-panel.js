@@ -44,6 +44,25 @@ function panelQuestsPage(role){
  '<p class="cp-users-note">Inactive quests are archived from the member-facing quest list. Existing claims and reward history are preserved; quests cannot be permanently deleted here.</p></section>';
 }
 
+function panelProductsPage(role){
+ return '<section class="cp-shell" id="cp-products"><a class="cp-back" href="/command-panel">← Command Panel</a>'+
+ '<div class="cp-heading"><div><h1>Product Management</h1><p>Add, edit, organize and archive products across ROW.GG catalogs.</p></div><span class="cp-role">'+role+'</span></div>'+
+ '<div class="cp-quest-toolbar"><label class="cp-search-wrap"><span>⌕</span><input id="cp-product-search" type="search" maxlength="80" placeholder="Search products by name, ID or URL…" autocomplete="off"></label>'+
+ '<button class="cp-refresh" id="cp-product-refresh" type="button">↻ Refresh</button><button class="cp-quest-add" id="cp-product-add" type="button">＋ Add product</button></div>'+
+ '<div class="cp-quest-filters"><select id="cp-product-catalog"><option value="">All catalogs</option><option value="products">ROW.GG Products</option><option value="roblox">Roblox Products</option></select><select id="cp-product-status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="cp-product-count">Loading products…</span></div>'+
+ '<div class="cp-quest-list" id="cp-product-list"><div class="cp-users-empty">Loading products…</div></div>'+
+ '<div class="cp-quest-editor" id="cp-product-editor" hidden><div class="cp-quest-editor-head"><div><div class="eyebrow">PRODUCT CONFIGURATION</div><h2 id="cp-product-editor-title">Add product</h2></div><button type="button" id="cp-product-close" aria-label="Close editor">✕</button></div>'+
+ '<form id="cp-product-form"><div class="cp-quest-form-grid">'+
+ '<label>Catalog<select id="cp-p-catalog" name="catalog"><option value="products">ROW.GG Products</option><option value="roblox">Roblox Products</option></select></label>'+
+ '<label>Product ID<input id="cp-p-slug" name="slug" maxlength="64" placeholder="product-name" required></label>'+
+ '<label>Product name<input id="cp-p-name" name="name" maxlength="80" placeholder="Product name" required></label>'+
+ '<label>Official HTTPS URL<input id="cp-p-url" name="official_url" maxlength="500" placeholder="https://example.com/download"></label>'+
+ '<label class="wide">Description<textarea id="cp-p-description" name="description" maxlength="2000" rows="3" placeholder="Describe this product." required></textarea></label>'+
+ '<label>Sort order<input id="cp-p-sort" name="sort_order" type="number" min="0" max="100000" step="1" value="100"></label>'+
+ '<label class="cp-quest-active"><input id="cp-p-active" name="active" type="checkbox" checked> Product is active and visible in its catalog</label>'+
+ '</div><div class="cp-quest-form-actions"><span id="cp-product-form-status" role="status"></span><button type="button" id="cp-product-cancel">Cancel</button><button type="submit" id="cp-product-save">Save product</button></div></form></div>'+
+ '<p class="cp-users-note">Deactivating a product hides it from its public catalog without deleting its product record or review history. Image files can be added separately under images/products/ using the product ID.</p></section>';
+}
 function panelUsersPage(role){
  return '<section class="cp-shell" id="cp-users"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>User Management</h1><p>Search ROW.GG members and inspect their account information.</p></div><span class="cp-role">'+role+'</span></div>'+
  '<div class="cp-users-toolbar"><label class="cp-search-wrap"><span>⌕</span><input id="cp-user-search" type="search" maxlength="80" placeholder="Search email, username, Roblox, Discord or user ID…" autocomplete="off"></label><button class="cp-refresh" id="cp-user-refresh" type="button">↻ Refresh</button></div>'+
@@ -57,7 +76,7 @@ function panelPage(role,slug){
  const section=panelSections.find(x=>x[0]===slug);
  if(slug && !section)return '<section class="cp-shell"><h1>Section not found</h1><a href="/command-panel">Back to Command Panel</a></section>';
  if(slug==="users")return panelUsersPage(role);
- if(slug==="quests")return panelQuestsPage(role);
+ if(slug==="quests")return panelQuestsPage(role);\n if(slug==="products")return panelProductsPage(role);
  if(section)return '<section class="cp-shell"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>'+section[1]+'</h1><p>'+section[2]+'</p></div><span class="cp-role">'+role+'</span></div><div class="cp-placeholder">This section is ready for its features to be designed.</div></section>';
  return '<section class="cp-shell"><div class="cp-heading"><div><div class="cp-brand">ROW.GG</div><h1>Command Panel</h1><p>ROW.GG management dashboard</p></div><span class="cp-role">'+role+'</span></div><div class="cp-grid">'+panelSections.map(([key,title,desc])=>'<a class="cp-card" href="/command-panel/'+key+'"><span class="cp-icon">'+panelIcon(key)+'</span><span class="cp-copy"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="cp-arrow">›</span></a>').join('')+'</div></section>';
 }
