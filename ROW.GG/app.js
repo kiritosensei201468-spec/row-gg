@@ -848,6 +848,7 @@ async function render() {
     if(role && slug==="products") await initPanelProducts();
     if(role && slug==="roles") await initPanelRoles();
     if(role && slug==="logs") await initPanelLogs();
+    if(role && slug==="commands") await initPanelCommands();
   } else if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
@@ -1371,6 +1372,107 @@ async function initPanelLogs(){
  const execute=async raw=>{const trimmed=raw.trim();if(!trimmed)return;add("› "+trimmed,"command");const parts=trimmed.match(/(?:[^\s"]+|"[^"]*")+/g)||[];const tokens=parts.map(part=>part.replace(/^"|"$/g,""));if(tokens[0]?.toLowerCase()!=="/logs"){add("Commands must start with /logs. Type /logs help.","error");return;}const sub=(tokens[1]||"help").toLowerCase();if(sub==="help"){add("Available commands:","success");add("/logs help                 Show this help");add("/logs recent [limit]       Show newest admin activity");add("/logs search <text>        Search action, actor role, target email or IDs");add("/logs page <number>        Open a result page");add("/logs clear                Clear console output");return;}if(sub==="clear"){output.innerHTML="";add("Console cleared.","muted");return;}if(sub==="recent"){limit=Math.max(10,Math.min(100,Number(tokens[2])||25));query="";page=1;await load();return;}if(sub==="search"){query=tokens.slice(2).join(" ").trim();if(!query){add("Usage: /logs search <text>","error");return;}page=1;await load();return;}if(sub==="page"){const next=Number(tokens[2]);if(!Number.isInteger(next)||next<1||next>500){add("Page must be a whole number from 1 to 500.","error");return;}page=next;await load();return;}add("Unknown /logs command. Type /logs help.","error");};
  form.onsubmit=async event=>{event.preventDefault();const value=input.value;input.value="";await execute(value);};
  root.querySelector("#cp-logs-clear").onclick=()=>{output.innerHTML="";add("Console cleared. Type /logs help to continue.","muted");};
+}
+
+
+async function initPanelCommands(){
+ const root=document.querySelector("#cp-commands");if(!root)return;
+ const output=root.querySelector("#cp-command-output"),form=root.querySelector("#cp-command-form"),input=root.querySelector("#cp-command-input"),run=root.querySelector("#cp-command-run");
+ const add=(value,kind="")=>{const line=document.createElement("div");line.className="cp-terminal-line"+(kind?" cp-terminal-"+kind:"");line.textContent=value;output.appendChild(line);output.scrollTop=output.scrollHeight;};
+ const request=async(action,values={})=>{
+  if(!sb||!user)throw new Error("Sign in required.");
+  const {data,error}=await sb.functions.invoke("rowgg-admin",{body:{action,...values}});
+  if(error||data?.error){let message=data?.error||error?.message||"Command failed.";if(error?.context){try{message=(await error.context.clone().json())?.error||message}catch{}}throw new Error(message)}
+  return data;
+ };
+ const help=()=>{
+  add("ANNOUNCEMENTS","success");
+  add('/announce create "Title" "Message" start:2026-12-25T18:00:00Z end:2026-12-25T20:00:00Z');
+  add("/announce list");
+  add("/announce cancel <announcement-id>");
+  add("RC RAIN","success");
+  add("/rain create amount:100 start:2026-12-25T18:00:00Z end:2026-12-25T18:15:00Z");
+  add("/rain list");
+  add("/rain settle <rain-id>  (after the event ends)");
+  add("/rain cancel <rain-id>");
+  add("GENERAL");
+  add("/commands help");
+  add('Use quoted text for titles/messages. Times must be UTC ISO-8601 and end in Z.');
+ };
+ const parseTime=value=>{if(!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/.test(value))return null;const date=new Date(value);return Number.isFinite(date.getTime())?date.toISOString():null;};
+ const showAnnouncements=async()=>{
+  const data=await request("list_announcements");
+  add("Recent announcements: "+data.announcements.length,"success");
+  if(!data.announcements.length){add("No announcements found.");return}
+  for(const a of data.announcements){add(a.id+" · "+a.status+" · "+a.title);add("Starts "+new Date(a.starts_at).toLocaleString()+" · Ends "+new Date(a.ends_at).toLocaleString());}
+ };
+ const showRain=async()=>{
+  const data=await request("list_rain");
+  add("Recent rain events: "+data.rain_events.length,"success");
+  if(!data.rain_events.length){add("No rain events found.");return}
+  for(const r of data.rain_events){add(r.id+" · "+r.status+" · "+Number(r.pool_rc).toLocaleString()+" RC");add("Starts "+new Date(r.starts_at).toLocaleString()+" · Ends "+new Date(r.ends_at).toLocaleString()+(r.eligible_count!==null?" · Eligible "+r.eligible_count:""));}
+ };
+ const execute=async raw=>{
+  const trimmed=raw.trim();if(!trimmed)return;
+  add("› "+trimmed,"command");
+  const parts=trimmed.match(/(?:[^\\s"]+|"[^"]*")+/g)||[];
+  const tokens=parts.map(part=>part.replace(/^"|"$/g,""));
+  const rootCmd=(tokens[0]||"").toLowerCase(),sub=(tokens[1]||"").toLowerCase();
+  if(rootCmd==="/commands"||rootCmd==="/help"){help();return}
+  if(rootCmd!=="/announce"&&rootCmd!=="/rain"){add("Unknown command. Type /commands help.","error");return}
+  run.disabled=true;
+  try{
+   if(rootCmd==="/announce"){
+    if(sub==="list"){await showAnnouncements();return}
+    if(sub==="create"){
+     const title=tokens[2],message=tokens[3],fields=Object.fromEntries(tokens.slice(4).map(x=>{const i=x.indexOf(":");return i>0?[x.slice(0,i).toLowerCase(),x.slice(i+1)]:["",""]}));
+     const starts_at=parseTime(fields.start||""),ends_at=parseTime(fields.end||"");
+     if(!title||!message||!starts_at||!ends_at){add('Usage: /announce create "Title" "Message" start:YYYY-MM-DDTHH:mm:ssZ end:YYYY-MM-DDTHH:mm:ssZ',"error");return}
+     if(!confirm("Publish this ROW.GG announcement? It will appear publicly during its scheduled window."))return;
+     const data=await request("create_announcement",{title,message,starts_at,ends_at});
+     add("Announcement created: "+data.announcement.id,"success");
+     add("It will be visible from "+new Date(starts_at).toLocaleString()+" until "+new Date(ends_at).toLocaleString()+".");
+     if(data.audit_logged===false)add("Warning: the announcement was created but its audit entry failed.","error");
+     return;
+    }
+    if(sub==="cancel"){
+     const id=tokens[2];if(!id){add("Usage: /announce cancel <announcement-id>","error");return}
+     if(!confirm("Cancel announcement "+id+"?"))return;
+     const data=await request("cancel_announcement",{id});add("Announcement cancelled: "+data.announcement.title,"success");
+     if(data.audit_logged===false)add("Warning: cancellation audit entry failed.","error");return;
+    }
+    add("Unknown /announce command. Type /commands help.","error");return;
+   }
+   if(sub==="list"){await showRain();return}
+   if(sub==="create"){
+    const fields=Object.fromEntries(tokens.slice(2).map(x=>{const i=x.indexOf(":");return i>0?[x.slice(0,i).toLowerCase(),x.slice(i+1)]:["",""]}));
+    const amount=Number(fields.amount),starts_at=parseTime(fields.start||""),ends_at=parseTime(fields.end||"");
+    if(!Number.isSafeInteger(amount)||amount<1||!starts_at||!ends_at){add("Usage: /rain create amount:100 start:YYYY-MM-DDTHH:mm:ssZ end:YYYY-MM-DDTHH:mm:ssZ","error");return}
+    if(!confirm("Schedule a "+amount.toLocaleString()+" RC rain pool? Eligible members must send at least one Global Chat message during the event."))return;
+    const data=await request("create_rain",{pool_rc:amount,starts_at,ends_at});add("Rain event scheduled: "+data.rain.id,"success");
+    add("Pool: "+amount.toLocaleString()+" RC · "+new Date(starts_at).toLocaleString()+" → "+new Date(ends_at).toLocaleString());
+    if(data.audit_logged===false)add("Warning: event created but audit entry failed.","error");return;
+   }
+   if(sub==="settle"){
+    const id=tokens[2];if(!id){add("Usage: /rain settle <rain-id>","error");return}
+    if(!confirm("Settle rain event "+id+"? This distributes the RC pool equally to eligible Global Chat participants and cannot be undone."))return;
+    const data=await request("settle_rain",{id}),result=data.settlement;
+    add(result.already_settled?"This rain event was already settled.":"Rain settled successfully.","success");
+    add("Eligible participants: "+result.eligible_count+" · Base share: "+result.base_rc+" RC · Extra 1 RC recipients: "+result.remainder_rc);
+    if(data.audit_logged===false)add("Warning: settlement completed but audit entry failed.","error");return;
+   }
+   if(sub==="cancel"){
+    const id=tokens[2];if(!id){add("Usage: /rain cancel <rain-id>","error");return}
+    if(!confirm("Cancel rain event "+id+"?"))return;
+    const data=await request("cancel_rain",{id});add("Rain event cancelled: "+data.rain.id,"success");
+    if(data.audit_logged===false)add("Warning: cancellation audit entry failed.","error");return;
+   }
+   add("Unknown /rain command. Type /commands help.","error");
+  }catch(error){add(error.message,"error")}
+  finally{run.disabled=false}
+ };
+ form.onsubmit=async event=>{event.preventDefault();const value=input.value;input.value="";await execute(value)};
+ root.querySelector("#cp-command-clear").onclick=()=>{output.innerHTML="";add("Console cleared. Type /commands help to continue.","muted")};
 }
 
 async function initPanelRoles(){
