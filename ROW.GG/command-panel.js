@@ -76,7 +76,8 @@ function panelPage(role,slug){
  const section=panelSections.find(x=>x[0]===slug);
  if(slug && !section)return '<section class="cp-shell"><h1>Section not found</h1><a href="/command-panel">Back to Command Panel</a></section>';
  if(slug==="users")return panelUsersPage(role);
- if(slug==="quests")return panelQuestsPage(role);\n if(slug==="products")return panelProductsPage(role);
+ if(slug==="quests")return panelQuestsPage(role);
+ if(slug==="products")return panelProductsPage(role);
  if(section)return '<section class="cp-shell"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>'+section[1]+'</h1><p>'+section[2]+'</p></div><span class="cp-role">'+role+'</span></div><div class="cp-placeholder">This section is ready for its features to be designed.</div></section>';
  return '<section class="cp-shell"><div class="cp-heading"><div><div class="cp-brand">ROW.GG</div><h1>Command Panel</h1><p>ROW.GG management dashboard</p></div><span class="cp-role">'+role+'</span></div><div class="cp-grid">'+panelSections.map(([key,title,desc])=>'<a class="cp-card" href="/command-panel/'+key+'"><span class="cp-icon">'+panelIcon(key)+'</span><span class="cp-copy"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="cp-arrow">›</span></a>').join('')+'</div></section>';
 }
