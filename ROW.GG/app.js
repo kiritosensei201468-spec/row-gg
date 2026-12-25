@@ -821,6 +821,7 @@ async function render() {
     const role=panelRole(user);
     const slug=lower.slice("/command-panel".length).replace(/^\//,"");
     app.innerHTML=role ? panelPage(role,slug) : '<section class="cp-shell"><h1>Page not available</h1><a href="/">Back to Home</a></section>';
+    if(role && slug==="users") await initPanelUsers();
   } else if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
@@ -1143,4 +1144,86 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
   document.documentElement.addEventListener("pointerenter", () => {
     cursorGlow.classList.add("is-visible");
   });
+}
+
+async function initPanelUsers(){
+ const root=document.querySelector("#cp-users");
+ if(!root)return;
+ const searchInput=root.querySelector("#cp-user-search");
+ const rows=root.querySelector("#cp-user-rows");
+ const count=root.querySelector("#cp-user-count");
+ const status=root.querySelector("#cp-user-status");
+ const prev=root.querySelector("#cp-user-prev");
+ const next=root.querySelector("#cp-user-next");
+ const pageLabel=root.querySelector("#cp-user-page");
+ const details=root.querySelector("#cp-user-details");
+ let page=1,query="",users=[],hasMore=false,requestId=0,searchTimer=null;
+ const fmtDate=value=>value?new Date(value).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"—";
+ const safe=value=>esc(value??"—");
+ const accountStatus=u=>u.banned_until&&new Date(u.banned_until)>new Date()?"Restricted": "Active";
+ const connected=u=>[u.roblox_username?"Roblox":"",u.discord_username?"Discord":""].filter(Boolean).join(" · ")||"None";
+ function showDetails(u){
+  details.hidden=false;
+  details.innerHTML='<div class="cp-user-detail-head"><div><h2>'+safe(u.username||u.email||"ROW.GG member")+'</h2><p>'+safe(u.email)+'</p></div><button type="button" id="cp-user-close-details">Close</button></div>'+
+   '<div class="cp-user-detail-grid">'+
+   '<div class="cp-user-detail-item"><span>ROW.GG username</span><strong>'+safe(u.username)+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Role</span><strong>'+safe(u.role)+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Account status</span><strong>'+safe(accountStatus(u))+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Email verification</span><strong>'+(u.email_confirmed_at?"Verified":"Not verified")+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Joined</span><strong>'+safe(fmtDate(u.created_at))+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Last sign-in</span><strong>'+safe(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString():"Never recorded")+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Roblox account</span><strong>'+safe(u.roblox_username||"Not connected")+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Roblox user ID</span><strong>'+safe(u.roblox_user_id)+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Discord account</span><strong>'+safe(u.discord_username||"Not connected")+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Discord user ID</span><strong>'+safe(u.discord_user_id)+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>User ID</span><strong>'+safe(u.id)+'</strong></div>'+
+   '<div class="cp-user-detail-item"><span>Connected accounts</span><strong>'+safe(connected(u))+'</strong></div></div>'+
+   '<button type="button" class="cp-user-copy" id="cp-user-copy-id" data-user-id="'+safe(u.id)+'">Copy user ID</button>';
+  details.querySelector("#cp-user-close-details").onclick=()=>{details.hidden=true;details.innerHTML=""};
+  details.querySelector("#cp-user-copy-id").onclick=async e=>{try{await navigator.clipboard.writeText(e.currentTarget.dataset.userId);e.currentTarget.textContent="Copied"}catch{e.currentTarget.textContent="Copy unavailable"}};
+ }
+ function draw(){
+  if(!users.length){
+   rows.innerHTML='<tr><td colspan="6" class="cp-users-empty">'+(query?"No matching accounts found.":"No accounts found on this page.")+'</td></tr>';
+  }else{
+   rows.innerHTML=users.map((u,i)=>'<tr><td><button class="cp-user-select" type="button" data-panel-user="'+i+'"><strong>'+safe(u.email||u.username||"ROW.GG member")+'</strong><small>'+safe(String(u.id).slice(0,8))+'…</small></button></td>'+
+    '<td>'+safe(u.username)+'</td><td><span class="cp-user-pill">'+safe(u.role)+'</span></td><td>'+safe(connected(u))+'</td><td>'+safe(fmtDate(u.created_at))+'</td><td>'+safe(accountStatus(u))+'</td></tr>').join("");
+   rows.querySelectorAll("[data-panel-user]").forEach(button=>button.onclick=()=>showDetails(users[Number(button.dataset.panelUser)]));
+  }
+  count.textContent=query?(window.__cpUserTotal+" matching account(s)"):"Page "+page+" · "+users.length+" account(s)";
+  pageLabel.textContent="Page "+page;
+  prev.disabled=page<=1;
+  next.disabled=!hasMore;
+ }
+ async function load(){
+  const thisRequest=++requestId;
+  status.textContent="Loading…";
+  rows.innerHTML='<tr><td colspan="6" class="cp-users-empty">Loading accounts…</td></tr>';
+  details.hidden=true;
+  if(!sb||!user){status.textContent="Sign in required.";return}
+  const {data,error}=await sb.functions.invoke("rowgg-admin",{body:{action:"list_users",page,query}});
+  if(thisRequest!==requestId)return;
+  if(error||!data?.users){
+   let message=data?.error||error?.message||"Could not load users.";
+   if(error?.context){try{const payload=await error.context.clone().json();message=payload?.error||message}catch{}}
+   status.textContent=message;
+   rows.innerHTML='<tr><td colspan="6" class="cp-users-empty">'+safe(message)+'</td></tr>';
+   count.textContent="User list unavailable";
+   prev.disabled=true;next.disabled=true;
+   return;
+  }
+  users=data.users;
+  hasMore=Boolean(data.has_more);
+  window.__cpUserTotal=data.total??users.length;
+  status.textContent=data.search_truncated?"Search reached its 20,000-account scan limit. Refine the search.":"";
+  draw();
+ }
+ searchInput.addEventListener("input",()=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{query=searchInput.value.trim();page=1;load()},450);
+ });
+ root.querySelector("#cp-user-refresh").onclick=()=>load();
+ prev.onclick=()=>{if(page>1){page--;load()}};
+ next.onclick=()=>{if(hasMore){page++;load()}};
+ await load();
 }
