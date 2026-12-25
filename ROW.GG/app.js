@@ -1419,7 +1419,7 @@ async function initPanelCommands(){
   add("/commands help");
   add('Use quoted text for titles/messages. Times must be UTC ISO-8601 and end in Z.');
  };
- const parseTime=value=>{if(!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/.test(value))return null;const date=new Date(value);return Number.isFinite(date.getTime())?date.toISOString():null;};
+ const parseTime=value=>{if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value))return null;const date=new Date(value);return Number.isFinite(date.getTime())?date.toISOString():null;};
  const showAnnouncements=async()=>{
   const data=await request("list_announcements");
   add("Recent announcements: "+data.announcements.length,"success");
@@ -1435,7 +1435,7 @@ async function initPanelCommands(){
  const execute=async raw=>{
   const trimmed=raw.trim();if(!trimmed)return;
   add("› "+trimmed,"command");
-  const parts=trimmed.match(/(?:[^\\s"]+|"[^"]*")+/g)||[];
+  const parts=trimmed.match(/(?:[^\s"]+|"[^"]*")+/g)||[];
   const tokens=parts.map(part=>part.replace(/^"|"$/g,""));
   const rootCmd=(tokens[0]||"").toLowerCase(),sub=(tokens[1]||"").toLowerCase();
   if(rootCmd==="/commands"||rootCmd==="/help"){help();return}
