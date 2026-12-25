@@ -321,6 +321,7 @@ document.addEventListener("click",()=>{
 });
 async function catalog(base="/products",items=products,title="Explore products.",description="Search the ROW.GG application collection or sort by community rating."){
  currentCatalogBase=base;
+ items=await resolveCatalogItems(base,items);
  app.innerHTML=`<section class="catalog reveal"><div class="eyebrow">The collection</div><h1>${title}</h1><p>${description}</p><div class="tools"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Search products…" autocomplete="off"></label>${dropdown("sort","Default sorting",[{value:"default",label:"Default sorting"},{value:"high",label:"Highest rated"},{value:"low",label:"Lowest rated"}],"sort-dropdown")}</div><div class="result-count" id="result-count">${items.length} applications</div></section><section class="grid" id="grid"><div class="loading-line">Loading collection…</div></section>`;
  await loadRatings();
  wireDropdowns();
@@ -823,6 +824,7 @@ async function render() {
     app.innerHTML=role ? panelPage(role,slug) : '<section class="cp-shell"><h1>Page not available</h1><a href="/">Back to Home</a></section>';
     if(role && slug==="users") await initPanelUsers();
     if(role && slug==="quests") await initPanelQuests();
+    if(role && slug==="products") await initPanelProducts();
   } else if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
@@ -1267,6 +1269,71 @@ async function initPanelQuests(){
    await load();closeEditor();
   }catch(err){formStatus.textContent=err.message}
   finally{save.disabled=false}
+ };
+ await load();
+}
+
+async function initPanelProducts(){
+ const root=document.querySelector("#cp-products");if(!root)return;
+ const $=id=>root.querySelector("#"+id);
+ const list=$("cp-product-list"),count=$("cp-product-count"),search=$("cp-product-search"),catalogFilter=$("cp-product-catalog"),statusFilter=$("cp-product-status"),editor=$("cp-product-editor"),form=$("cp-product-form"),formStatus=$("cp-product-form-status");
+ let items=[],editingKey=null;
+ const safe=value=>esc(value??"—");
+ const defaults=[...products.map((p,i)=>({...p,catalog:"products",active:true,sort_order:i})),...robloxProducts.map((p,i)=>({...p,catalog:"roblox",active:true,sort_order:i}))];
+ async function request(action,values={}){
+  if(!sb||!user)throw new Error("Sign in required.");
+  const {data,error}=await sb.functions.invoke("rowgg-admin",{body:{action,...values}});
+  if(error||data?.error){let message=data?.error||error?.message||"Admin request failed.";if(error?.context){try{message=(await error.context.clone().json())?.error||message}catch{}}throw new Error(message)}
+  return data;
+ }
+ function render(){
+  const q=search.value.trim().toLowerCase(),catalog=catalogFilter.value,state=statusFilter.value;
+  const filtered=items.filter(item=>[item.slug,item.name,item.desc,item.url,item.catalog].join(" ").toLowerCase().includes(q)&&(!catalog||item.catalog===catalog)&&(!state||(state==="active"&&item.active)||(state==="inactive"&&!item.active)));
+  count.textContent=filtered.length+" of "+items.length+" products";
+  if(!filtered.length){list.innerHTML='<div class="cp-users-empty">No products match these filters.</div>';return}
+  list.innerHTML=filtered.map(item=>'<article class="cp-quest-card '+(item.active?"":"is-inactive")+'"><div class="cp-quest-card-main"><div class="cp-quest-card-top"><span class="cp-user-pill">'+(item.catalog==="roblox"?"ROBLOX":"ROW.GG")+'</span><span class="cp-quest-state '+(item.active?"active":"inactive")+'">'+(item.active?"ACTIVE":"INACTIVE")+'</span></div><h3>'+safe(item.name)+'</h3><p>'+safe(item.desc)+'</p><div class="cp-quest-meta"><span>ID: '+safe(item.slug)+'</span><span>Order: '+safe(item.sort_order)+'</span><span>'+safe(item.url||"No URL")+'</span></div></div><div class="cp-quest-card-actions"><button type="button" data-edit-product="'+safe(item.catalog+"|"+item.slug)+'">Edit</button><button type="button" data-toggle-product="'+safe(item.catalog+"|"+item.slug)+'">'+(item.active?"Deactivate":"Activate")+'</button></div></article>').join("");
+  list.querySelectorAll("[data-edit-product]").forEach(button=>button.onclick=()=>openEditor(items.find(item=>item.catalog+"|"+item.slug===button.dataset.editProduct)));
+  list.querySelectorAll("[data-toggle-product]").forEach(button=>button.onclick=()=>toggleProduct(items.find(item=>item.catalog+"|"+item.slug===button.dataset.toggleProduct)));
+ }
+ async function load(){
+  list.innerHTML='<div class="cp-users-empty">Loading products…</div>';count.textContent="Loading…";
+  try{
+   const data=await request("list_products"),overrides=data.products||[];
+   const map=new Map(overrides.map(row=>[row.catalog+"|"+row.slug,row]));
+   items=defaults.map(base=>{
+    const row=map.get(base.catalog+"|"+base.slug);if(!row)return base;
+    map.delete(base.catalog+"|"+base.slug);
+    return {...base,name:row.name,desc:row.description,url:row.official_url||"#",cardImage:row.card_image||base.cardImage,detailImage:row.detail_image||base.detailImage,logoImage:row.logo_image||base.logoImage,active:row.active,sort_order:row.sort_order};
+   });
+   for(const row of map.values())items.push({catalog:row.catalog,slug:row.slug,name:row.name,desc:row.description,url:row.official_url||"#",image:"images/app-placeholder.svg",cardImage:row.card_image||"",detailImage:row.detail_image||"",logoImage:row.logo_image||"",active:row.active,sort_order:row.sort_order});
+   items.sort((a,b)=>a.catalog.localeCompare(b.catalog)||Number(a.sort_order)-Number(b.sort_order)||a.name.localeCompare(b.name));render();
+  }catch(error){list.innerHTML='<div class="cp-users-empty">'+safe(error.message)+'</div>';count.textContent="Could not load products"}
+ }
+ function openEditor(item){
+  editingKey=item?item.catalog+"|"+item.slug:null;
+  $("cp-product-editor-title").textContent=item?"Edit product":"Add product";
+  $("cp-p-catalog").disabled=Boolean(item);$("cp-p-slug").disabled=Boolean(item);
+  $("cp-p-catalog").value=item?.catalog||"products";$("cp-p-slug").value=item?.slug||"";
+  $("cp-p-name").value=item?.name||"";$("cp-p-url").value=item?.url||"";
+  $("cp-p-description").value=item?.desc||"";$("cp-p-sort").value=item?.sort_order??100;
+  $("cp-p-active").checked=item?.active??true;formStatus.textContent="";
+  editor.hidden=false;editor.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function closeEditor(){editor.hidden=true;form.reset();editingKey=null}
+ async function save(item){await request("save_product",{catalog:item.catalog,slug:item.slug,name:item.name,description:item.desc,official_url:item.url,sort_order:item.sort_order,active:item.active})}
+ async function toggleProduct(item){
+  if(!item)return;
+  if(!confirm((item.active?"Deactivate":"Activate")+' "'+item.name+'" in the '+(item.catalog==="roblox"?"Roblox":"ROW.GG")+' catalog?'))return;
+  try{await save({...item,active:!item.active});await load()}catch(error){alert(error.message)}
+ }
+ $("cp-product-add").onclick=()=>openEditor(null);$("cp-product-refresh").onclick=load;
+ $("cp-product-close").onclick=closeEditor;$("cp-product-cancel").onclick=closeEditor;
+ search.oninput=render;catalogFilter.onchange=render;statusFilter.onchange=render;
+ form.onsubmit=async event=>{
+  event.preventDefault();const button=$("cp-product-save");button.disabled=true;formStatus.textContent="Saving…";
+  const item={catalog:$("cp-p-catalog").value,slug:$("cp-p-slug").value.trim(),name:$("cp-p-name").value.trim(),desc:$("cp-p-description").value.trim(),url:$("cp-p-url").value.trim()||"#",sort_order:Number($("cp-p-sort").value),active:$("cp-p-active").checked};
+  if(!editingKey&&items.some(existing=>existing.catalog===item.catalog&&existing.slug.toLowerCase()===item.slug.toLowerCase())){formStatus.textContent="That product ID already exists in this catalog.";button.disabled=false;return}
+  try{await save(item);await load();closeEditor()}catch(error){formStatus.textContent=error.message}finally{button.disabled=false}
  };
  await load();
 }
