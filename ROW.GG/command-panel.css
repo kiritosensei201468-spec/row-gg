@@ -82,3 +82,7 @@
 .cp-quest-form-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap}
 #cp-quest-form-status{margin-right:auto;color:#d7b5f2;font-size:12px}
 @media(max-width:700px){.cp-quest-card{align-items:flex-start;flex-direction:column}.cp-quest-card-actions{width:100%}.cp-quest-card-actions button{flex:1}.cp-quest-form-grid{grid-template-columns:1fr}.cp-quest-form-grid .wide,.cp-quest-form-grid .cp-quest-active{grid-column:auto}.cp-quest-editor{padding:14px}}
+
+/* Product Management */
+#cp-products .cp-quest-card{align-items:center}
+@media(max-width:700px){#cp-products .cp-quest-card{align-items:flex-start}}
