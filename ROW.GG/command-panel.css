@@ -119,3 +119,28 @@
 #cp-logs .cp-terminal-input button{background:#8b4ed0;color:white;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
 #cp-logs .cp-terminal-input button:disabled{opacity:.5;cursor:wait}
 @media(max-width:600px){#cp-logs .cp-terminal-output{max-height:440px;padding:12px}#cp-logs .cp-terminal-input{padding:10px}}
+
+
+/* ROW.GG Commands Console */
+#cp-commands .cp-command-notice{display:flex;flex-direction:column;gap:6px;padding:15px 17px;margin:18px 0;border:1px solid rgba(166,107,201,.3);border-radius:13px;background:rgba(139,78,208,.08);color:#eee}
+#cp-commands .cp-command-notice strong{font-size:13px;color:#e4c8ff}
+#cp-commands .cp-command-notice span{font-size:12px;line-height:1.55;color:#aaa5b7}
+#cp-commands .cp-terminal{border:1px solid rgba(180,120,255,.3);border-radius:16px;overflow:hidden;background:#09090d;margin:20px 0;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+#cp-commands .cp-terminal-bar{height:44px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#15141c;color:#aaa;font-size:11px;letter-spacing:.1em}
+#cp-commands .cp-terminal-dots{display:flex;gap:5px}#cp-commands .cp-terminal-dots i{width:8px;height:8px;border-radius:50%;background:#555;display:block}
+#cp-commands .cp-terminal-bar button{margin-left:auto;background:transparent;border:0;color:#aaa;cursor:pointer}
+#cp-commands .cp-terminal-output{min-height:300px;max-height:580px;overflow:auto;padding:16px;font:12px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;color:#dedbe7;white-space:pre-wrap;overflow-wrap:anywhere}
+#cp-commands .cp-terminal-line{margin:2px 0}#cp-commands .cp-terminal-muted{color:#8f899d}#cp-commands .cp-terminal-command{color:#d3a3ff}#cp-commands .cp-terminal-success{color:#a5e6bc}#cp-commands .cp-terminal-error{color:#ff9b9b}
+#cp-commands .cp-terminal-input{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.09);color:#c58cff}
+#cp-commands .cp-terminal-input input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+#cp-commands .cp-terminal-input button{background:#8b4ed0;color:white;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+#cp-commands .cp-terminal-input button:disabled{opacity:.5;cursor:wait}
+#cp-commands .cp-role-examples{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:18px 0}
+#cp-commands .cp-role-examples .eyebrow{width:100%}
+#cp-commands .cp-role-examples code{font-size:11px;border:1px solid rgba(255,255,255,.1);padding:7px 9px;border-radius:8px;color:#d4b2f7}
+#rowgg-announcement-banner{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;margin:14px auto 0;width:min(1180px,calc(100% - 32px));border:1px solid rgba(180,120,255,.28);border-radius:13px;background:#171222;color:#f3eafa}
+#rowgg-announcement-banner .announcement-copy{flex:1;min-width:0}
+#rowgg-announcement-banner strong{display:block;font-size:14px;margin-bottom:4px}
+#rowgg-announcement-banner p{margin:0;color:#c7bfd0;font-size:13px;line-height:1.5;white-space:pre-wrap}
+#rowgg-announcement-banner button{border:0;background:transparent;color:#b9a9c9;font-size:20px;cursor:pointer;line-height:1}
+@media(max-width:600px){#cp-commands .cp-terminal-output{max-height:480px;padding:12px}#cp-commands .cp-terminal-input{padding:10px}#rowgg-announcement-banner{width:calc(100% - 22px);padding:12px}}
