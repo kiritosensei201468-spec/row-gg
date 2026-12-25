@@ -319,6 +319,26 @@ document.addEventListener("click",()=>{
   menu.hidden=true;menu.parentElement.querySelector(".dropdown-trigger").setAttribute("aria-expanded","false");
  });
 });
+async function resolveCatalogItems(base,defaults){
+ const catalogKey=base.toLowerCase().includes("roblox")?"roblox":"products";
+ if(!sb)return defaults;
+ const {data,error}=await sb.from("rowgg_product_overrides").select("catalog,slug,name,description,official_url,card_image,detail_image,logo_image,active,sort_order").eq("catalog",catalogKey).order("sort_order").order("name");
+ if(error)return defaults;
+ const overrides=data||[];
+ const bySlug=new Map(overrides.map(row=>[String(row.slug).toLowerCase(),row]));
+ const merged=defaults.map((item,index)=>{
+  const row=bySlug.get(String(item.slug).toLowerCase());
+  if(!row)return {...item,active:true,sort_order:index};
+  bySlug.delete(String(item.slug).toLowerCase());
+  return {...item,name:row.name,desc:row.description,url:row.official_url||"#",cardImage:row.card_image||item.cardImage,detailImage:row.detail_image||item.detailImage,logoImage:row.logo_image||item.logoImage,active:row.active,sort_order:row.sort_order};
+ });
+ for(const row of bySlug.values()){
+  const item=withIndependentProductImages({slug:row.slug,name:row.name,desc:row.description,image:"images/app-placeholder.svg",url:row.official_url||"#",active:row.active,sort_order:row.sort_order},catalogKey);
+  item.cardImage=row.card_image||item.cardImage;item.detailImage=row.detail_image||item.detailImage;item.logoImage=row.logo_image||item.logoImage;
+  merged.push(item);
+ }
+ return merged.filter(item=>item.active!==false).sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
+}
 async function catalog(base="/products",items=products,title="Explore products.",description="Search the ROW.GG application collection or sort by community rating."){
  currentCatalogBase=base;
  items=await resolveCatalogItems(base,items);
@@ -341,7 +361,8 @@ async function catalog(base="/products",items=products,title="Explore products."
  search.oninput=update;sort.onchange=update;update();
 }
 async function detail(slug,base="/products",items=products){
- const p=items.find(x=>x.slug===slug);
+ items=await resolveCatalogItems(base,items);
+ const p=items.find(x=>String(x.slug).toLowerCase()===String(slug).toLowerCase());
  if(!p){app.innerHTML='<p>Product not found. <a href="/products">Back to products</a></p>';return}
  if(slug.toLowerCase()==="roclips"){
   app.innerHTML=`<section class="detail roclips-detail"><div class="detailart"><div class="detail-logo-box"><span class="logo-monogram">R</span><img src="images/app13.png" alt="ROCLIPS" onerror="this.style.display='none'"></div><div class="detail-glow"></div></div><div class="detail-info"><div class="eyebrow">ROW.GG / ROCLIPS</div><h1>ROCLIPS</h1><p>${esc(p.desc)}</p><div class="product-facts"><span><i></i> Windows desktop app</span><span>ROW.GG quest integration</span></div><h2>ROCLIPS project</h2><p>Open the ROCLIPS project page to view its source and setup information. Connect your installation from the app's Settings page using a one-time code from ROW.GG Quests.</p><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View ROCLIPS ↗</a><a class="btn ghost" href="/Quests/roclips">ROCLIPS Quests</a></div></section>`;
