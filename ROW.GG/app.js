@@ -747,7 +747,7 @@ async function showRobloxConnectModal(){
   if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){message.textContent="Enter a valid Roblox username.";return}
   button.disabled=true;button.textContent="Looking up account…";message.textContent="";
   const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username,captcha_token:captchaToken}});
-  if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";if((data?.error||"").toLowerCase().includes("captcha")){captchaToken=await requestTurnstileToken("roblox_link","Verify again","Please complete a fresh security check.");}button.disabled=false;button.textContent="Continue";return}
+  if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";captchaToken=await requestTurnstileToken("roblox_link","Verify again","Complete a fresh security check before retrying.");button.disabled=false;button.textContent="Continue";return}
   overlay.querySelector(".roblox-connect-dialog").innerHTML=`<button type="button" class="roblox-connect-close" aria-label="Close">×</button>
    <div class="roblox-verify-profile">
     <img class="roblox-verify-avatar" src="${esc(data.avatar_url||"")}" alt="${esc(data.username)} Roblox profile picture" ${data.avatar_url?"":"hidden"}>
