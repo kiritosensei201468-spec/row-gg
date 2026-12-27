@@ -432,18 +432,71 @@ function policyPage(kind){
 
 function auth(signup){
  const requestedNext = new URLSearchParams(location.search).get("next");
- const nextQuery = requestedNext ? `?next=${encodeURIComponent(requestedNext)}` : "";
+ const nextQuery = requestedNext ? \`?next=\${encodeURIComponent(requestedNext)}\` : "";
  const authSwitch = signup
-  ? `Already registered? <a href="/log-in${nextQuery}">Log in</a>`
-  : `New here? <a href="/sign-up${nextQuery}">Create an account</a>`;
- const displayField=signup?`<div class="field"><label for="displayname">DISPLAY NAME</label><input id="displayname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Your display name" autocomplete="nickname" required><small>3–20 characters · letters, numbers and underscores</small></div>`:"";
- app.innerHTML=`<section class="authwrap"><div class="auth reveal"><div class="auth-mark">R</div><div class="eyebrow">ROW.GG ACCOUNT</div><h1>${signup?"Create your account.":"Welcome back."}</h1><p>${signup?"Join ROW.GG to review products and chat.":"Log in to continue to ROW.GG."}</p><form id="authform">${displayField}<div class="field"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="email" required></div><div class="field"><label for="password">PASSWORD</label><input id="password" type="password" minlength="8" autocomplete="${signup?"new-password":"current-password"}" required></div><button class="btn auth-submit">${signup?"Create account":"Log in"}</button><div id="formmsg" aria-live="polite"></div></form><p class="auth-switch">${authSwitch}</p></div></section>`;
+  ? \`Already registered? <a href="/log-in\${nextQuery}">Log in</a>\`
+  : \`New here? <a href="/sign-up\${nextQuery}">Create an account</a>\`;
+ const displayField=signup?\`<div class="field"><label for="displayname">DISPLAY NAME</label><input id="displayname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Your display name" autocomplete="nickname" required><small>3–20 characters · letters, numbers and underscores</small></div>\`:"";
+ const passwordField=\`<div class="field"><label for="password">PASSWORD</label><div class="password-input-wrap"><input id="password" type="password" minlength="8" autocomplete="\${signup?"new-password":"current-password"}" required><button class="password-toggle" type="button" data-password-target="password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>\${signup?\`<div class="password-strength" id="password-strength" aria-live="polite"><div class="password-strength-top"><span>Password strength</span><strong id="password-strength-label">Enter a password</strong></div><div class="password-strength-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><ul class="password-rules" id="password-rules"><li data-rule="length">At least 8 characters</li><li data-rule="upper">One uppercase letter</li><li data-rule="lower">One lowercase letter</li><li data-rule="number">One number</li><li data-rule="symbol">One special character</li></ul></div>\`:""}</div>\`;
+ const confirmField=signup?\`<div class="field"><label for="confirm-password">CONFIRM PASSWORD</label><div class="password-input-wrap"><input id="confirm-password" type="password" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-target="confirm-password" aria-label="Show confirm password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><small id="password-match" class="password-match" aria-live="polite">Re-enter your password to confirm it.</small></div>\`:"";
+ app.innerHTML=\`<section class="authwrap"><div class="auth reveal"><div class="auth-mark">R</div><div class="eyebrow">ROW.GG ACCOUNT</div><h1>\${signup?"Create your account.":"Welcome back."}</h1><p>\${signup?"Join ROW.GG to review products and chat.":"Log in to continue to ROW.GG."}</p><form id="authform">\${displayField}<div class="field"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="email" required></div>\${passwordField}\${confirmField}<button class="btn auth-submit" type="submit">\${signup?"Create account":"Log in"}</button><div id="formmsg" aria-live="polite"></div></form><p class="auth-switch">\${authSwitch}</p></div></section>\`;
+ const passwordInput=document.querySelector("#password");
+ const confirmInput=signup?document.querySelector("#confirm-password"):null;
+ document.querySelectorAll(".password-toggle").forEach(toggle=>{
+  toggle.addEventListener("click",()=>{
+   const input=document.getElementById(toggle.dataset.passwordTarget);
+   const show=input.type==="password";
+   input.type=show?"text":"password";
+   toggle.setAttribute("aria-label",show?"Hide password":"Show password");
+   toggle.setAttribute("aria-pressed",String(show));
+   toggle.innerHTML=show
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1 0 1.9-.2 2.8-.5"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  });
+ });
+ const passwordRules=[
+  ["length",p=>p.length>=8],
+  ["upper",p=>/[A-Z]/.test(p)],
+  ["lower",p=>/[a-z]/.test(p)],
+  ["number",p=>/[0-9]/.test(p)],
+  ["symbol",p=>/[^A-Za-z0-9]/.test(p)]
+ ];
+ const getPasswordChecks=p=>passwordRules.map(([key,test])=>({key,passed:test(p)}));
+ const passwordIsStrong=p=>getPasswordChecks(p).every(rule=>rule.passed);
+ function updatePasswordFeedback(){
+  if(!signup)return;
+  const value=passwordInput.value,checks=getPasswordChecks(value),score=checks.filter(x=>x.passed).length;
+  const labels=["Enter a password","Very weak","Weak","Fair","Good","Strong"];
+  const strength=document.querySelector("#password-strength");
+  strength.dataset.score=String(score);
+  document.querySelector("#password-strength-label").textContent=value?labels[score]:"Enter a password";
+  strength.querySelectorAll(".password-strength-meter i").forEach((bar,index)=>bar.classList.toggle("filled",index<score));
+  checks.forEach(rule=>{
+   const item=document.querySelector(\`[data-rule="\${rule.key}"]\`);
+   item.classList.toggle("passed",rule.passed);
+   item.setAttribute("aria-label",\`\${rule.passed?"Satisfied":"Not satisfied"}: \${item.textContent}\`);
+  });
+  updatePasswordMatch();
+ }
+ function updatePasswordMatch(){
+  if(!signup)return;
+  const match=document.querySelector("#password-match"),confirmValue=confirmInput.value;
+  if(!confirmValue){match.textContent="Re-enter your password to confirm it.";match.className="password-match";return}
+  if(passwordInput.value===confirmValue){match.textContent="Passwords match.";match.className="password-match is-match"}
+  else{match.textContent="Passwords do not match yet.";match.className="password-match is-mismatch"}
+ }
+ if(signup){
+  passwordInput.addEventListener("input",updatePasswordFeedback);
+  confirmInput.addEventListener("input",updatePasswordMatch);
+ }
  document.querySelector("#authform").onsubmit=async e=>{
   e.preventDefault();
-  const m=document.querySelector("#formmsg"),button=e.currentTarget.querySelector("button");
+  const m=document.querySelector("#formmsg"),button=e.currentTarget.querySelector(".auth-submit");
   if(!sb){m.className="error";m.textContent="Supabase configuration is missing.";return}
-  const username=signup?document.querySelector("#displayname").value.trim():"",email=document.querySelector("#email").value.trim(),password=document.querySelector("#password").value;
+  const username=signup?document.querySelector("#displayname").value.trim():"",email=document.querySelector("#email").value.trim(),password=passwordInput.value;
   if(signup&&!validName(username)){m.className="error";m.textContent="Display name must be 3–20 characters and use only letters, numbers or underscores.";return}
+  if(signup&&!passwordIsStrong(password)){m.className="error";m.textContent="Please meet all five password requirements before creating your account.";return}
+  if(signup&&password!==confirmInput.value){m.className="error";m.textContent="Your passwords do not match. Please check both fields.";confirmInput.focus();return}
   button.disabled=true;button.textContent=signup?"Sending verification code…":"Checking login…";
   if(signup){
    const {data,error}=await sb.auth.signUp({email,password,options:{data:{username}}});
@@ -463,6 +516,7 @@ function auth(signup){
  };
  revealElements();
 }
+
 function showLoginVerification(email,initialChallengeId){
  const requestedNext = new URLSearchParams(location.search).get("next");
  const nextQuery = requestedNext ? `?next=${encodeURIComponent(requestedNext)}` : "";
