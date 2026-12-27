@@ -722,7 +722,12 @@ function showSettingsVerification(operation,value,challengeId,email){
  };
  resend.onclick=async()=>{
   resend.disabled=true;resend.textContent="Sending…";
-  const {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"settings_resend",challenge_id:challengeId}});
+  let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"settings_resend",challenge_id:challengeId}});
+  if(data?.captcha_required){
+   const captchaToken=await requestTurnstileToken("otp_resend","Resend account verification","Complete the security check before requesting another verification code.");
+   if(!captchaToken){resend.disabled=false;resend.textContent="Resend code";return}
+   ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"settings_resend",challenge_id:challengeId,captcha_token:captchaToken}}));
+  }
   if(error||!data?.challenge_id){message.className="error";message.textContent=data?.error||error?.message||"Could not resend code.";resend.disabled=false;resend.textContent="Resend code";return}
   challengeId=data.challenge_id;message.className="message";message.textContent="A new code has been sent.";resend.textContent="Resend code";setTimeout(()=>{resend.disabled=false},30000);
  };
