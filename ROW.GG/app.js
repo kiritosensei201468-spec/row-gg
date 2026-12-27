@@ -387,10 +387,12 @@ async function detail(slug,base="/products",items=products){
  wireDropdowns();
  document.querySelector("#reviewform").onsubmit=async e=>{
   e.preventDefault();if(!user){toast("Log in to post a review.");go("/log-in");return}if(!sb){toast("Supabase is not configured.");return}
-  const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="Saving…";
+  const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="Checking…";
+  const captchaToken=await requestTurnstileToken("product_review","Submit your product review","Complete the security check before posting your review.");
+  if(!captchaToken){button.disabled=false;button.textContent="Post review ↗";return}
   const {data:previousReview}=await sb.from("app_reviews").select("id").eq("user_id",user.id).eq("app_slug",slug).maybeSingle();
-  const {error}=await sb.from("app_reviews").upsert({user_id:user.id,app_slug:slug,rating:+document.querySelector("#rating").value,review_text:document.querySelector("#reviewtext").value.trim()},{onConflict:"user_id,app_slug"});
-  if(error){toast(error.message);button.disabled=false;button.textContent="Post review ↗";return}
+  const {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"review_submit",app_slug:slug,rating:+document.querySelector("#rating").value,review_text:document.querySelector("#reviewtext").value.trim(),captcha_token:captchaToken}});
+  if(error||!data?.success){toast(data?.error||error?.message||"Could not save your review.");button.disabled=false;button.textContent="Post review ↗";return}
   if(!previousReview){
    await Promise.all([
     recordWebQuestEvent("first_review"),
@@ -499,7 +501,9 @@ function auth(signup){
   if(signup&&password!==confirmInput.value){m.className="error";m.textContent="Your passwords do not match. Please check both fields.";confirmInput.focus();return}
   button.disabled=true;button.textContent=signup?"Sending verification code…":"Checking login…";
   if(signup){
-   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username}}});
+   const captchaToken=await requestTurnstileToken("signup","Create your ROW.GG account","Complete the security check before registering.");
+   if(!captchaToken){button.disabled=false;button.textContent="Create account";return}
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username},captchaToken}});
    if(error){m.className="error";m.textContent=error.message;button.disabled=false;button.textContent="Create account";return}
    if(data.session){
     await sb.auth.signOut();
@@ -509,7 +513,12 @@ function auth(signup){
    }
    showSignupVerification(email,username);
   }else{
-   const {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_start",email,password}});
+   let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_start",email,password}});
+   if(data?.captcha_required){
+    const captchaToken=await requestTurnstileToken("login","Secure login","Complete the security check to continue signing in.");
+    if(!captchaToken){button.disabled=false;button.textContent="Log in";return}
+    ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_start",email,password,captcha_token:captchaToken}}));
+   }
    if(error||!data?.challenge_id){m.className="error";m.textContent=data?.error||error?.message||"Could not start email verification. Please try again.";button.disabled=false;button.textContent="Log in";return}
    showLoginVerification(email,data.challenge_id);
   }
@@ -628,7 +637,12 @@ function showPaymentNotice() {
 }
 async function startSettingsVerification(operation,value){
  if(!sb||!user){toast("Please sign in again.");return}
- const {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"settings_start",operation,value}});
+ let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"settings_start",operation,value}});
+ if(data?.captcha_required){
+  const captchaToken=await requestTurnstileToken("account_settings","Protect your account change","Complete the security check before we send your email verification code.");
+  if(!captchaToken)return;
+  ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"settings_start",operation,value,captcha_token:captchaToken}}));
+ }
  if(error||!data?.challenge_id){toast(data?.error||error?.message||"Could not send a verification code.");return}
  showSettingsVerification(operation,value,data.challenge_id,data.email||user.email);
 }
