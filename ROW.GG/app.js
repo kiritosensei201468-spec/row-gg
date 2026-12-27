@@ -466,7 +466,7 @@ function auth(signup){
  function updatePasswordFeedback(){
   if(!signup)return;
   const value=passwordInput.value,checks=getPasswordChecks(value),score=checks.filter(x=>x.passed).length;
-  const labels=["Enter a password","Very weak","Weak","Fair","Good","Strong"];
+  const labels=["Very weak","Very weak","Weak","Fair","Good","Strong"];
   const strength=document.querySelector("#password-strength");
   strength.dataset.score=String(score);
   document.querySelector("#password-strength-label").textContent=value?labels[score]:"Enter a password";
