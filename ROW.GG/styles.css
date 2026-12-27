@@ -1417,3 +1417,30 @@ header>nav{flex:1;justify-content:flex-end}
 .roclips-detail .detail-info .btn{margin-right:9px;margin-top:10px}
 .roclips-detail .detail-logo-box{background:#171621}
 @media(max-width:700px){.roclips-connect-card{grid-template-columns:1fr;padding:17px}.roclips-connect-card>.btn{width:100%}.roclips-quest-grid{grid-template-columns:1fr}.roclips-quest-card p{min-height:0}.roclips-detail .detail-info .btn{margin:8px 8px 0 0}}
+
+
+/* Accessible password visibility and live signup strength feedback */
+.password-input-wrap{position:relative;display:flex;align-items:center}
+.password-input-wrap input{width:100%;padding-right:54px!important}
+.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:38px!important;height:36px;display:grid;place-items:center;padding:7px;border:1px solid transparent;border-radius:9px;background:transparent;color:#aaa4bd;cursor:pointer;transition:color .18s,background .18s,border-color .18s}
+.password-toggle:hover,.password-toggle:focus-visible{color:#d9caff;background:#a58aff18;border-color:#a58aff55;outline:none}
+.password-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.password-strength{margin-top:12px;padding:12px 13px;border:1px solid #ffffff14;border-radius:11px;background:#0d0f18}
+.password-strength-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;font-size:11px;color:#a9a5b8}
+.password-strength-top strong{font-size:11px;color:#c9c0e4}
+.password-strength-meter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.password-strength-meter i{height:5px;border-radius:99px;background:#ffffff18;transition:background .2s,box-shadow .2s}
+.password-strength-meter i.filled{background:#e16f7e;box-shadow:0 0 9px #e16f7e33}
+.password-strength[data-score="2"] .password-strength-meter i.filled{background:#e8a15f;box-shadow:0 0 9px #e8a15f33}
+.password-strength[data-score="3"] .password-strength-meter i.filled{background:#d7c36b;box-shadow:0 0 9px #d7c36b33}
+.password-strength[data-score="4"] .password-strength-meter i.filled,.password-strength[data-score="5"] .password-strength-meter i.filled{background:#65cda2;box-shadow:0 0 9px #65cda233}
+.password-strength[data-score="5"] .password-strength-top strong{color:#80e0b4}
+.password-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;list-style:none;margin:11px 0 0;padding:0}
+.password-rules li{position:relative;padding-left:17px;color:#8f8b9c;font-size:10px;line-height:1.45;transition:color .18s}
+.password-rules li:before{content:"○";position:absolute;left:0;top:0;color:#777184;font-size:11px}
+.password-rules li.passed{color:#8cdbb4}
+.password-rules li.passed:before{content:"✓";color:#75d8a8;font-weight:900}
+.password-match{display:block;margin-top:7px;color:#918b9e;font-size:11px}
+.password-match.is-match{color:#80dcb0}
+.password-match.is-mismatch{color:#f19aa4}
+@media(max-width:520px){.password-rules{grid-template-columns:1fr}.password-strength{padding:11px}}
