@@ -1487,3 +1487,16 @@ header>nav{flex:1;justify-content:flex-end}
  #app > section,#app > .page-shell,.games-nav-menu:not([hidden]),.chat-picker:not([hidden]),.roclips-claim-button.is-ready{animation:none!important}
  .row-back-top,#app .btn,#app .roclips-claim-button,nav button,nav a,.top-nav-link,.site-menu a,.site-menu button{transition:none!important;translate:none!important}
 }
+
+/* Cards respond without changing layout or hit targets on touch devices. */
+@media(hover:hover) and (pointer:fine){
+ #app .card,#app .feature-card,#app .roclips-quest-card,#app .minigame-card,#app .offer-provider-card{
+  transition:translate .22s var(--motion-ease),border-color .22s ease,box-shadow .22s ease
+ }
+ #app .card:hover,#app .feature-card:hover,#app .roclips-quest-card:hover,#app .minigame-card:hover,#app .offer-provider-card:hover{
+  translate:0 -3px;border-color:#a17af166;box-shadow:0 12px 30px #0005,0 0 18px #8055d21c
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #app .card,#app .feature-card,#app .roclips-quest-card,#app .minigame-card,#app .offer-provider-card{transition:none!important;translate:none!important}
+}
