@@ -140,16 +140,33 @@ async function initRoclipsQuests(){
    const progress=Math.max(0,Math.min(Number(q.progress)||0,Number(q.target_count)||1));
    const target=Math.max(1,Number(q.target_count)||1);
    const pct=Math.round(progress/target*100);
-   const done=Boolean(q.claimed);
-   return '<article class="roclips-quest-card '+(done?"is-complete":"")+'"><div class="roclips-quest-top"><span class="minigame-type">'+esc(q.category||"ROCLIPS")+'</span><span class="roclips-quest-reward">+'+Number(q.reward_rc||0)+' RC</span></div><h3>'+esc(q.title)+'</h3><p>'+esc(q.description)+'</p><div class="roclips-progress"><span style="width:'+pct+'%"></span></div><div class="roclips-quest-bottom"><small>'+progress+' / '+target+'</small><b>'+(done?"✓ CLAIMED":pct+"%")+'</b></div></article>';
+   const done=Boolean(q.claimed),completed=Boolean(q.completed);
+   return '<article class="roclips-quest-card '+(done?"is-complete":"")+'"><div class="roclips-quest-top"><span class="minigame-type">'+esc(q.category||"ROCLIPS")+'</span><span class="roclips-quest-reward">+'+Number(q.reward_rc||0)+' RC</span></div><h3>'+esc(q.title)+'</h3><p>'+esc(q.description)+'</p><div class="roclips-progress"><span style="width:'+pct+'%"></span></div><div class="roclips-quest-bottom"><small>'+progress+' / '+target+'</small><b>'+(done?"✓ CLAIMED":pct+"%")+'</b></div><button type="button" class="roclips-claim-button '+(completed&&!done?"is-ready":"is-locked")+'" data-claim-quest="'+esc(q.id)+'" '+(!completed||done?"disabled":"")+'>'+(done?"Claimed":completed?"Claim reward":"Requirements incomplete")+'</button></article>';
   }).join(""):'<div class="empty-state">No active ROCLIPS quests are available yet.</div>';
   const list=data?.devices||[];
   devices.innerHTML=list.length?'<div class="roclips-devices-title">CONNECTED INSTALLATIONS</div>'+list.map(d=>'<div class="roclips-device-row"><span><b>'+esc(d.device_name||"ROCLIPS PC")+'</b><small>Last seen '+esc(new Date(d.last_seen_at).toLocaleString())+'</small></span><button type="button" data-roclips-revoke="'+esc(d.id)+'">Disconnect</button></div>').join(""):'<div class="roclips-devices-title">NO CONNECTED INSTALLATIONS</div><small>Connect the app to start syncing quest progress.</small>';
  };
  await load();
+ grid.onclick=async e=>{
+  const button=e.target.closest("[data-claim-quest]");
+  if(!button||button.disabled)return;
+  const questId=button.dataset.claimQuest;
+  button.disabled=true;button.textContent="Security check…";
+  const captchaToken=await requestTurnstileToken("quest_claim","Claim your quest reward","Complete the security check before claiming this quest's RC reward.");
+  if(!captchaToken){button.disabled=false;button.textContent="Claim reward";return}
+  const {data,error}=await sb.functions.invoke("roclips-quests",{body:{action:"claim_quest",quest_id:questId,captcha_token:captchaToken}});
+  if(error||!data?.success){toast(data?.error||error?.message||"Could not claim this quest.");button.disabled=false;button.textContent="Claim reward";return}
+  toast("Quest reward claimed: +"+Number(data.claim?.reward_rc||0)+" RC");
+  await load();await loadWalletBalance();
+ };
  generate.onclick=async()=>{
   generate.disabled=true;generate.textContent="Generating…";
-  const {data,error}=await sb.functions.invoke("roclips-quests",{body:{action:"create_pairing_code"}});
+  let {data,error}=await sb.functions.invoke("roclips-quests",{body:{action:"create_pairing_code"}});
+  if(data?.captcha_required){
+   const captchaToken=await requestTurnstileToken("roclips_pairing","Protect ROCLIPS pairing","Complete the security check after repeated pairing-code requests.");
+   if(!captchaToken){generate.disabled=false;generate.textContent="Generate new code";return}
+   ({data,error}=await sb.functions.invoke("roclips-quests",{body:{action:"create_pairing_code",captcha_token:captchaToken}}));
+  }
   generate.disabled=false;generate.textContent="Generate new code";
   if(error||data?.error){toast(data?.error||error?.message||"Could not create a code.");return}
   document.querySelector("#roclips-code-wrap").hidden=false;
