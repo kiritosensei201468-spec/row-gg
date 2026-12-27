@@ -11,7 +11,7 @@ const sb = window.supabase && C.key && !C.key.includes("PASTE_")
     })
   : null;
 const app=document.querySelector("#app"),nav=document.querySelector("#auth-nav"),toastEl=document.querySelector("#toast");
-let user=null,profile=null,channel=null,chatStarted=false,productRatings={},revealObserver=null,currentCatalogBase="/products",rcBalance=null,passwordRecoveryMode=false;
+let user=null,profile=null,channel=null,chatStarted=false,productRatings={},revealObserver=null,currentCatalogBase="/products",rcBalance=null,passwordRecoveryMode=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
 
 // Product images are independent. Add files under /images and set these paths per product:
 // cardImage = image on /products, logoImage = small APPLICATION icon, detailImage = product detail-page image.
