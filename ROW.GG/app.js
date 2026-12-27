@@ -557,11 +557,13 @@ function auth(signup){
    }
    showSignupVerification(email,username);
   }else{
-   let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_start",email,password}});
+   const silentCaptchaToken=await requestSilentTurnstileToken("login");
+   if(!silentCaptchaToken){m.className="error";m.textContent="The security check could not be completed. Please try again.";button.disabled=false;button.textContent="Log in";return}
+   let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_start",email,password,captcha_token:silentCaptchaToken}});
    if(data?.captcha_required){
-    const captchaToken=await requestTurnstileToken("login","Secure login","Complete the security check to continue signing in.");
+    const captchaToken=await requestTurnstileToken("login","Secure login","Complete the additional security check after repeated sign-in attempts.");
     if(!captchaToken){button.disabled=false;button.textContent="Log in";return}
-    ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_start",email,password,captcha_token:captchaToken}}));
+    ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_start",email,password,captcha_token:captchaToken,explicit_captcha:true}}));
    }
    if(error||!data?.challenge_id){m.className="error";m.textContent=data?.error||error?.message||"Could not start email verification. Please try again.";button.disabled=false;button.textContent="Log in";return}
    showLoginVerification(email,data.challenge_id);
@@ -796,6 +798,42 @@ function requestTurnstileToken(action, title, description) {
   if(!script){script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;script.dataset.rowggTurnstile="true";document.head.appendChild(script)}
   script.addEventListener("load",render,{once:true});
   script.addEventListener("error",()=>{overlay.querySelector(".turnstile-message").textContent="CAPTCHA could not load. Please refresh and try again."},{once:true});
+ });
+}
+
+function requestSilentTurnstileToken(action){
+ return new Promise(resolve=>{
+  if(!TURNSTILE_SITE_KEY){toast("CAPTCHA is not configured. Please contact support.");resolve(null);return}
+  const host=document.createElement("div");
+  host.setAttribute("aria-hidden","true");
+  host.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:2147483647";
+  document.body.appendChild(host);
+  let widgetId=null,settled=false,timeoutId=null;
+  const finish=token=>{
+   if(settled)return;settled=true;
+   if(timeoutId)clearTimeout(timeoutId);
+   if(widgetId!==null&&window.turnstile){try{window.turnstile.remove(widgetId)}catch{}}
+   host.remove();resolve(token||null);
+  };
+  const render=()=>{
+   if(settled)return;
+   if(!window.turnstile){finish(null);return}
+   try{
+    widgetId=window.turnstile.render(host,{
+     sitekey:TURNSTILE_SITE_KEY,action,size:"invisible",
+     callback:token=>finish(token),
+     "expired-callback":()=>finish(null),
+     "error-callback":()=>finish(null)
+    });
+    window.turnstile.execute(widgetId);
+   }catch{finish(null)}
+  };
+  if(window.turnstile){render();return}
+  let script=document.querySelector('script[data-rowgg-turnstile]');
+  if(!script){script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;script.dataset.rowggTurnstile="true";document.head.appendChild(script)}
+  script.addEventListener("load",render,{once:true});
+  script.addEventListener("error",()=>finish(null),{once:true});
+  timeoutId=setTimeout(()=>finish(null),30000);
  });
 }
 
