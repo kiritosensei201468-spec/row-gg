@@ -11,7 +11,7 @@ const sb = window.supabase && C.key && !C.key.includes("PASTE_")
     })
   : null;
 const app=document.querySelector("#app"),nav=document.querySelector("#auth-nav"),toastEl=document.querySelector("#toast");
-let user=null,profile=null,channel=null,chatStarted=false,productRatings={},revealObserver=null,currentCatalogBase="/products",rcBalance=null;
+let user=null,profile=null,channel=null,chatStarted=false,productRatings={},revealObserver=null,currentCatalogBase="/products",rcBalance=null,passwordRecoveryMode=false;
 
 // Product images are independent. Add files under /images and set these paths per product:
 // cardImage = image on /products, logoImage = small APPLICATION icon, detailImage = product detail-page image.
@@ -449,12 +449,39 @@ function policyPage(kind){
  app.innerHTML = `<section class="catalog policy-page"><div class="eyebrow">ROW.GG / LEGAL</div><h1>${title}</h1><p class="policy-intro">${privacy ? "How ROW.GG handles information when you use our website and community features." : "The rules for using ROW.GG and participating in its community."}</p><p class="policy-updated">Last updated: ${updated}</p><div class="policy-content">${sections}</div><div class="policy-bottom"><a class="btn ghost" href="/">Back to home</a><a class="text-link" href="${privacy?"/terms":"/privacy"}">${privacy?"Read Terms of Service":"Read Privacy Policy"} ↗</a></div></section>`;
 }
 
+function passwordResetRequestPage(){
+ app.innerHTML=`<section class="authwrap"><div class="auth reveal is-visible"><div class="auth-mark">R</div><div class="eyebrow">ROW.GG ACCOUNT RECOVERY</div><h1>Reset your <span class="gradient">password.</span></h1><p>Enter your account email and we'll send a secure reset link.</p><form id="password-reset-form"><div class="field"><label for="reset-email">EMAIL</label><input id="reset-email" type="email" autocomplete="email" required></div><button class="btn auth-submit" type="submit">Send reset link</button><div id="reset-message" aria-live="polite"></div></form><p class="auth-switch"><a href="/log-in">Back to log in</a></p></div></section>`;
+ document.querySelector("#password-reset-form").onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),message=document.querySelector("#reset-message"),email=document.querySelector("#reset-email").value.trim();
+  if(!sb){message.className="error";message.textContent="Supabase is not configured.";return}
+  button.disabled=true;button.textContent="Checking…";
+  const captchaToken=await requestTurnstileToken("password_reset","Protect password recovery","Complete the security check before we send a password reset email.");
+  if(!captchaToken){button.disabled=false;button.textContent="Send reset link";return}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/reset-password",captchaToken});
+  if(error){message.className="error";message.textContent=error.message;button.disabled=false;button.textContent="Send reset link";return}
+  message.className="message";message.textContent="If an account exists for that email, a password reset link has been sent.";
+  button.textContent="Email requested";
+ };
+}
+function passwordResetCompletePage(){
+ if(!user||!passwordRecoveryMode){app.innerHTML='<section class="authwrap"><div class="auth"><h1>Open your reset link.</h1><p>Use the password reset link sent to your email to continue.</p><a class="btn" href="/forgot-password">Request another link</a></div></section>';return}
+ app.innerHTML=`<section class="authwrap"><div class="auth reveal is-visible"><div class="auth-mark">R</div><div class="eyebrow">ROW.GG ACCOUNT RECOVERY</div><h1>Choose a new <span class="gradient">password.</span></h1><form id="password-complete-form"><div class="field"><label for="recovery-password">NEW PASSWORD</label><input id="recovery-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn auth-submit" type="submit">Update password</button><div id="recovery-message" aria-live="polite"></div></form></div></section>`;
+ document.querySelector("#password-complete-form").onsubmit=async e=>{
+  e.preventDefault();const button=e.currentTarget.querySelector("button"),message=document.querySelector("#recovery-message"),password=document.querySelector("#recovery-password").value;
+  if(password.length<8){message.className="error";message.textContent="Use at least 8 characters.";return}
+  button.disabled=true;button.textContent="Updating…";
+  const {error}=await sb.auth.updateUser({password});
+  if(error){message.className="error";message.textContent=error.message;button.disabled=false;button.textContent="Update password";return}
+  passwordRecoveryMode=false;toast("Your password has been updated.");go("/account/settings");
+ };
+}
+
 function auth(signup){
  const requestedNext = new URLSearchParams(location.search).get("next");
  const nextQuery = requestedNext ? `?next=${encodeURIComponent(requestedNext)}` : "";
  const authSwitch = signup
   ? `Already registered? <a href="/log-in${nextQuery}">Log in</a>`
-  : `New here? <a href="/sign-up${nextQuery}">Create an account</a>`;
+  : `New here? <a href="/sign-up${nextQuery}">Create an account</a><span> · </span><a href="/forgot-password">Forgot password?</a>`;
  const displayField=signup?`<div class="field"><label for="displayname">DISPLAY NAME</label><input id="displayname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Your display name" autocomplete="nickname" required><small>3–20 characters · letters, numbers and underscores</small></div>`:"";
  const passwordField=`<div class="field"><label for="password">PASSWORD</label><div class="password-input-wrap"><input id="password" type="password" minlength="8" autocomplete="${signup?"new-password":"current-password"}" required><button class="password-toggle" type="button" data-password-target="password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>${signup?`<div class="password-strength" id="password-strength" aria-live="polite"><div class="password-strength-top"><span>Password strength</span><strong id="password-strength-label">Enter a password</strong></div><div class="password-strength-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><ul class="password-rules" id="password-rules"><li data-rule="length">At least 8 characters</li><li data-rule="upper">One uppercase letter</li><li data-rule="lower">One lowercase letter</li><li data-rule="number">One number</li><li data-rule="symbol">One special character</li></ul></div>`:""}</div>`;
  const confirmField=signup?`<div class="field"><label for="confirm-password">CONFIRM PASSWORD</label><div class="password-input-wrap"><input id="confirm-password" type="password" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-target="confirm-password" aria-label="Show confirm password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><small id="password-match" class="password-match" aria-live="polite">Re-enter your password to confirm it.</small></div>`:"";
@@ -1039,6 +1066,10 @@ async function render() {
     policyPage("terms");
   } else if (lower === "/faq") {
     app.innerHTML = '<section class="catalog faq-page"><div class="eyebrow">Help center</div><h1>Frequently asked <span class="gradient">questions.</span></h1><article class="faq-item"><h2>What is ROW.GG?</h2><p>ROW.GG is a community website for discovering applications, reading reviews and chatting with other members.</p></article><article class="faq-item"><h2>How do I browse applications?</h2><p>Open Products to browse the application collection, or visit Quests to explore activities and earn RC.</p></article><article class="faq-item"><h2>Do I need an account?</h2><p>Sign in to access product pages, post reviews and use community features.</p></article><article class="faq-item"><h2>Why does Free Fire have no applications yet?</h2><p>The Free Fire collection is not available yet. Check back later for updates.</p></article></section>';
+  } else if (lower === "/forgot-password") {
+    passwordResetRequestPage();
+  } else if (lower === "/reset-password") {
+    passwordResetCompletePage();
   } else if (lower === "/log-in") {
     auth(false);
   } else if (lower === "/sign-up") {
@@ -1293,7 +1324,15 @@ document.addEventListener("keydown", event => {
 document.querySelector("#chat-open").onclick=openChat;
 document.querySelector("#chat-close").onclick=()=>{document.querySelector("#chat").classList.remove("open");document.querySelector("#shade").classList.remove("open")};
 document.querySelector("#shade").onclick=document.querySelector("#chat-close").onclick;
-if(sb)sb.auth.onAuthStateChange(async(_e,s)=>{user=s?.user||null;profile=null;if(user)await loadProfile();navRender();chatStarted=false});
+if(sb)sb.auth.onAuthStateChange(async(event,s)=>{
+ user=s?.user||null;
+ if(event==="PASSWORD_RECOVERY"){
+  passwordRecoveryMode=true;
+  history.replaceState({},"","/reset-password");
+  await loadProfile();navRender();passwordResetCompletePage();return;
+ }
+ profile=null;if(user)await loadProfile();navRender();chatStarted=false;
+});
 refresh().then(async()=>{await handleRobloxReturn();await handleDiscordReturn();render()});
 async function initPanelUsers(){
  const root=document.querySelector("#cp-users");
