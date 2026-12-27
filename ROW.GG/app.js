@@ -1212,11 +1212,24 @@ async function searchGifs(query) {
 }
 async function sendChatMedia(url,type,caption){
  if(!sb||!user)return;
- const {error}=await sb.from("chat_messages").insert({user_id:user.id,message:"[ROWMEDIA]"+JSON.stringify({url,type,caption})});
- if(error)toast(error.message);
+ const message="[ROWMEDIA]"+JSON.stringify({url,type,caption});
+ let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"chat_send",message}});
+ if(data?.captcha_required){
+  const captchaToken=await requestTurnstileToken("global_chat","Secure Global Chat","Complete the security check because unusual chat activity was detected.");
+  if(!captchaToken)return;
+  ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"chat_send",message,captcha_token:captchaToken}}));
+ }
+ if(error||!data?.success)toast(data?.error||error?.message||"Could not send chat media.");
 }
 async function uploadChatFile(file){
  if(!sb||!user){toast("Log in to upload media.");return}
+ let {data:check,error:checkError}=await sb.functions.invoke("rowgg-security",{body:{action:"chat_media_check"}});
+ if(check?.captcha_required){
+  const captchaToken=await requestTurnstileToken("chat_media","Secure chat upload","Complete the security check before uploading because unusual upload activity was detected.");
+  if(!captchaToken)return;
+  ({data:check,error:checkError}=await sb.functions.invoke("rowgg-security",{body:{action:"chat_media_check",captcha_token:captchaToken}}));
+ }
+ if(checkError||!check?.success){toast(check?.error||checkError?.message||"Could not authorize this upload.");return}
  const ext=(file.name.split(".").pop()||"bin").toLowerCase(),path=`${user.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
  const {error:uploadError}=await sb.storage.from("chat-media").upload(path,file,{upsert:false,contentType:file.type});
  if(uploadError){toast("Upload failed: "+uploadError.message);return}
@@ -1243,8 +1256,13 @@ async function openChat(){
  form.onsubmit=async e=>{
   e.preventDefault();const input=document.querySelector("#chat-input"),message=input.value.trim();if(!message)return;
   const send=form.querySelector(".chat-send");send.disabled=true;
-  const {error}=await sb.from("chat_messages").insert({user_id:user.id,message});
-  if(error)toast(error.message);else input.value="";
+  let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"chat_send",message}});
+  if(data?.captcha_required){
+   const captchaToken=await requestTurnstileToken("global_chat","Secure Global Chat","Complete the security check because unusual chat activity was detected.");
+   if(captchaToken)({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"chat_send",message,captcha_token:captchaToken}}));
+   else{send.disabled=false;input.focus();return}
+  }
+  if(error||!data?.success)toast(data?.error||error?.message||"Could not send your message.");else input.value="";
   send.disabled=false;input.focus();
  };
 const emojiPanel = document.querySelector("#emoji-panel");
