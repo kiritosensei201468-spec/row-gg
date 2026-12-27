@@ -1444,3 +1444,13 @@ header>nav{flex:1;justify-content:flex-end}
 .password-match.is-match{color:#80dcb0}
 .password-match.is-mismatch{color:#f19aa4}
 @media(max-width:520px){.password-rules{grid-template-columns:1fr}.password-strength{padding:11px}}
+
+/* Cloudflare Turnstile security challenge */
+.turnstile-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:#05060bdc;backdrop-filter:blur(12px)}
+.turnstile-dialog{position:relative;width:min(440px,100%);padding:30px;border:1px solid #a58aff55;border-radius:20px;background:linear-gradient(145deg,#191c2b,#10121a);box-shadow:0 30px 100px #000b;text-align:center}
+.turnstile-dialog h2{font:700 27px "Space Grotesk";margin:13px 0 8px}
+.turnstile-dialog p{font-size:13px;margin:0 0 20px}
+.turnstile-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#d9d6e8;font-size:26px}
+.turnstile-widget{display:flex;justify-content:center;min-height:66px;overflow:hidden}
+.turnstile-message{margin-top:12px;color:#aaaec0;font-size:11px}
+@media(max-width:480px){.turnstile-dialog{padding:25px 16px}.turnstile-widget{transform:scale(.92);transform-origin:top center}}
