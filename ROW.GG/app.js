@@ -806,7 +806,7 @@ function requestSilentTurnstileToken(action){
   if(!TURNSTILE_SITE_KEY){toast("CAPTCHA is not configured. Please contact support.");resolve(null);return}
   const host=document.createElement("div");
   host.setAttribute("aria-hidden","true");
-  host.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:2147483647";
+  host.style.cssText="position:fixed;right:16px;bottom:16px;width:300px;height:65px;overflow:visible;z-index:2147483647";
   document.body.appendChild(host);
   let widgetId=null,settled=false,timeoutId=null;
   const finish=token=>{
@@ -820,7 +820,7 @@ function requestSilentTurnstileToken(action){
    if(!window.turnstile){finish(null);return}
    try{
     widgetId=window.turnstile.render(host,{
-     sitekey:TURNSTILE_SITE_KEY,action,size:"invisible",
+     sitekey:TURNSTILE_SITE_KEY,action,appearance:"interaction-only",execution:"execute",
      callback:token=>finish(token),
      "expired-callback":()=>finish(null),
      "error-callback":()=>finish(null)
