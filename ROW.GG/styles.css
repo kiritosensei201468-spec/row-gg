@@ -1454,3 +1454,10 @@ header>nav{flex:1;justify-content:flex-end}
 .turnstile-widget{display:flex;justify-content:center;min-height:66px;overflow:hidden}
 .turnstile-message{margin-top:12px;color:#aaaec0;font-size:11px}
 @media(max-width:480px){.turnstile-dialog{padding:25px 16px}.turnstile-widget{transform:scale(.92);transform-origin:top center}}
+
+/* Quest reward claim states */
+
+.roclips-claim-button{width:100%;margin-top:15px;min-height:39px;border:1px solid transparent;border-radius:10px;font:700 11px "Space Grotesk";letter-spacing:.2px;transition:filter .18s ease,transform .18s ease}
+.roclips-claim-button.is-ready{background:linear-gradient(100deg,#7547c9,#925be4);border-color:#b18aff55;color:#fff;cursor:pointer;box-shadow:0 7px 22px #7042c533}
+.roclips-claim-button.is-ready:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.roclips-claim-button.is-locked,.roclips-claim-button:disabled{background:#090a10;border-color:#ffffff12;color:#626477;cursor:not-allowed;box-shadow:none}
