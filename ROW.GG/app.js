@@ -620,13 +620,13 @@ function showSignupVerification(email,username){
  };
  resendButton.onclick=async()=>{
   resendButton.disabled=true;resendButton.textContent="Sending…";message.textContent="";
-  let captchaToken;
-  if(resendAttempts>=1){
-   captchaToken=await requestTurnstileToken("otp_resend","Resend email verification","Complete the security check before requesting another verification email.");
+  let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"signup_resend",email}});
+  if(data?.captcha_required){
+   const captchaToken=await requestTurnstileToken("otp_resend","Resend email verification","Complete the security check before requesting another verification email.");
    if(!captchaToken){resendButton.disabled=false;resendButton.textContent="Resend code";return}
+   ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"signup_resend",email,captcha_token:captchaToken}}));
   }
-  const {error}=await sb.auth.resend({type:"signup",email,options:captchaToken?{captchaToken}:{}});
-  if(error){message.className="error";message.textContent=error.message;resendButton.disabled=false;resendButton.textContent="Resend code";return}
+  if(error||!data?.success){message.className="error";message.textContent=data?.error||error?.message||"Could not resend the verification email.";resendButton.disabled=false;resendButton.textContent="Resend code";return}
   resendAttempts++;
   message.className="message";message.textContent="A new verification code has been sent.";
   resendButton.textContent="Resend code";setTimeout(()=>{resendButton.disabled=false},30000);
