@@ -457,8 +457,8 @@ function passwordResetRequestPage(){
   button.disabled=true;button.textContent="Checking…";
   const captchaToken=await requestTurnstileToken("password_reset","Protect password recovery","Complete the security check before we send a password reset email.");
   if(!captchaToken){button.disabled=false;button.textContent="Send reset link";return}
-  const {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"password_reset",email,redirect_to:location.origin+"/reset-password",captcha_token:captchaToken}});
-  if(error||!data?.success){message.className="error";message.textContent=data?.error||error?.message||"Could not send the password reset email.";button.disabled=false;button.textContent="Send reset link";return}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/reset-password",captchaToken});
+  if(error){message.className="error";message.textContent=error.message;button.disabled=false;button.textContent="Send reset link";return}
   message.className="message";message.textContent="If an account exists for that email, a password reset link has been sent.";
   button.textContent="Email requested";
  };
@@ -547,8 +547,8 @@ function auth(signup){
   if(signup){
    const captchaToken=await requestTurnstileToken("signup","Create your ROW.GG account","Complete the security check before registering.");
    if(!captchaToken){button.disabled=false;button.textContent="Create account";return}
-   const {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"signup",email,password,username,captcha_token:captchaToken}});
-   if(error||data?.error){m.className="error";m.textContent=data?.error||error?.message||"Could not create your account.";button.disabled=false;button.textContent="Create account";return}
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username},captchaToken}});
+   if(error){m.className="error";m.textContent=error.message;button.disabled=false;button.textContent="Create account";return}
    if(data.session){
     await sb.auth.signOut();
     m.className="error";
