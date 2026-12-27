@@ -544,15 +544,23 @@ function showLoginVerification(email,initialChallengeId){
   if(sessionError){message.className="error";message.textContent=sessionError.message;verifyButton.disabled=false;verifyButton.textContent="Verify and log in";return}
   await refresh();toast("Email verified. Welcome back, "+displayName()+"!");go(getLoginDestination());
  };
+ let resendAttempts=0;
  resendButton.onclick=async()=>{
   resendButton.disabled=true;resendButton.textContent="Sending…";message.textContent="";
-  const {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_resend",challenge_id:challengeId}});
+  let {data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_resend",challenge_id:challengeId}});
+  if(data?.captcha_required){
+   const captchaToken=await requestTurnstileToken("otp_resend","Resend login code","Complete the security check before requesting another login code.");
+   if(!captchaToken){resendButton.disabled=false;resendButton.textContent="Resend code";return}
+   ({data,error}=await sb.functions.invoke("rowgg-security",{body:{action:"login_resend",challenge_id:challengeId,captcha_token:captchaToken}}));
+  }
   if(error||!data?.challenge_id){message.className="error";message.textContent=data?.error||error?.message||"Could not resend the code.";resendButton.disabled=false;resendButton.textContent="Resend code";return}
+  resendAttempts++;
   challengeId=data.challenge_id;input.value="";message.className="message";message.textContent="A new verification code has been sent.";
   resendButton.textContent="Resend code";setTimeout(()=>{resendButton.disabled=false},30000);
  };
 }
 function showSignupVerification(email,username){
+ let resendAttempts=0;
  const requestedNext = new URLSearchParams(location.search).get("next");
  const nextQuery = requestedNext ? `?next=${encodeURIComponent(requestedNext)}` : "";
  app.innerHTML=`<section class="authwrap"><div class="auth reveal is-visible"><div class="auth-mark">R</div><div class="eyebrow">ROW.GG EMAIL SECURITY</div><h1>Check your <span class="gradient">inbox.</span></h1><p>We sent a 6-digit verification code to <strong>${esc(email)}</strong>. Enter it below to finish creating your account.</p><form id="otpform"><div class="field"><label for="signup-otp">VERIFICATION CODE</label><input id="signup-otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="000000" required></div><button class="btn auth-submit" type="submit">Verify email</button><div id="otpmsg" aria-live="polite"></div></form><p class="auth-switch"><button class="text-link" id="resend-otp" type="button">Resend code</button> · <a href="/sign-up${nextQuery}">Start over</a></p></div></section>`;
@@ -568,8 +576,14 @@ function showSignupVerification(email,username){
  };
  resendButton.onclick=async()=>{
   resendButton.disabled=true;resendButton.textContent="Sending…";message.textContent="";
-  const {error}=await sb.auth.resend({type:"signup",email});
+  let captchaToken;
+  if(resendAttempts>=1){
+   captchaToken=await requestTurnstileToken("otp_resend","Resend email verification","Complete the security check before requesting another verification email.");
+   if(!captchaToken){resendButton.disabled=false;resendButton.textContent="Resend code";return}
+  }
+  const {error}=await sb.auth.resend({type:"signup",email,options:captchaToken?{captchaToken}:{}});
   if(error){message.className="error";message.textContent=error.message;resendButton.disabled=false;resendButton.textContent="Resend code";return}
+  resendAttempts++;
   message.className="message";message.textContent="A new verification code has been sent.";
   resendButton.textContent="Resend code";setTimeout(()=>{resendButton.disabled=false},30000);
  };
