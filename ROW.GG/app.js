@@ -752,8 +752,7 @@ function requestTurnstileToken(action, title, description) {
 
 async function showRobloxConnectModal(){
  if(!sb||!user){toast("Please log in first.");return}
- let captchaToken=await requestTurnstileToken("roblox_link","Connect your Roblox account","Complete the security check before continuing to Roblox verification.");
- if(!captchaToken)return;
+ let captchaToken=null;
  const overlay=document.createElement("div");
  overlay.className="roblox-connect-overlay";
  overlay.innerHTML=`<section class="roblox-connect-dialog" role="dialog" aria-modal="true" aria-labelledby="roblox-connect-title">
@@ -774,8 +773,8 @@ async function showRobloxConnectModal(){
   const username=form.querySelector("input").value.trim().replace(/^@/,"");
   if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){message.textContent="Enter a valid Roblox username.";return}
   button.disabled=true;button.textContent="Looking up account…";message.textContent="";
-  const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username,captcha_token:captchaToken}});
-  if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";captchaToken=await requestTurnstileToken("roblox_link","Verify again","Complete a fresh security check before retrying.");button.disabled=false;button.textContent="Continue";return}
+  const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username}});
+  if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";button.disabled=false;button.textContent="Continue";return}
   overlay.querySelector(".roblox-connect-dialog").innerHTML=`<button type="button" class="roblox-connect-close" aria-label="Close">×</button>
    <div class="roblox-verify-profile">
     <img class="roblox-verify-avatar" src="${esc(data.avatar_url||"")}" alt="${esc(data.username)} Roblox profile picture" ${data.avatar_url?"":"hidden"}>
@@ -798,7 +797,12 @@ async function showRobloxConnectModal(){
   overlay.querySelector("#roblox-verify-now").onclick=async()=>{
    const verifyButton=overlay.querySelector("#roblox-verify-now"),verifyMessage=overlay.querySelector("#roblox-verify-message");
    verifyButton.disabled=true;verifyButton.textContent="Checking Roblox profile…";verifyMessage.textContent="";
-   const result=await sb.functions.invoke("roblox-profile-verify",{body:{action:"verify",challenge_id:data.challenge_id}});
+   let result=await sb.functions.invoke("roblox-profile-verify",{body:{action:"verify",challenge_id:data.challenge_id}});
+   if(result.data?.captcha_required){
+    const verifyCaptcha=await requestTurnstileToken("roblox_verify","Verify your Roblox profile","Complete the security check before another verification attempt.");
+    if(!verifyCaptcha){verifyButton.disabled=false;verifyButton.textContent="I've updated my description — Verify";return}
+    result=await sb.functions.invoke("roblox-profile-verify",{body:{action:"verify",challenge_id:data.challenge_id,captcha_token:verifyCaptcha}});
+   }
    if(result.error||!result.data?.success){
     let friendlyError=result.data?.error||"";
     if(!friendlyError&&result.error?.context){
@@ -890,9 +894,12 @@ function settingsPage(){
   if(discordLinked){showDiscordDisconnectModal();return}
   const button=document.querySelector("#edit-discord");
   button.disabled=true;button.textContent="Connecting…";
-  const captchaToken=await requestTurnstileToken("discord_link","Connect your Discord account","Complete the security check before opening Discord authorization.");
-  if(!captchaToken){button.disabled=false;button.textContent="Connect";return}
-  const result=await sb.functions.invoke("discord-oauth",{body:{action:"start",captcha_token:captchaToken}});
+  let result=await sb.functions.invoke("discord-oauth",{body:{action:"start"}});
+  if(result.data?.captcha_required){
+   const captchaToken=await requestTurnstileToken("discord_link","Secure Discord linking","Complete the security check before continuing with Discord authorization.");
+   if(!captchaToken){button.disabled=false;button.textContent="Connect";return}
+   result=await sb.functions.invoke("discord-oauth",{body:{action:"start",captcha_token:captchaToken}});
+  }
   if(result.error||!result.data?.authorization_url){toast(result.data?.error||result.error?.message||"Could not start Discord authorization.");button.disabled=false;button.textContent="Connect";return}
   location.assign(result.data.authorization_url);
  };
