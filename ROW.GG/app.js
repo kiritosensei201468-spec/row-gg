@@ -688,8 +688,44 @@ function showRobloxDisconnectModal(){
  };
  modal.querySelector(".logout-cancel").focus();
 }
-function showRobloxConnectModal(){
+
+const TURNSTILE_SITE_KEY = C.turnstileSiteKey || "";
+function requestTurnstileToken(action, title, description) {
+ return new Promise(async resolve => {
+  if (!TURNSTILE_SITE_KEY) { toast("CAPTCHA is not configured. Please contact support."); resolve(null); return; }
+  const overlay=document.createElement("div");
+  overlay.className="turnstile-overlay";
+  overlay.innerHTML='<section class="turnstile-dialog" role="dialog" aria-modal="true" aria-labelledby="turnstile-title"><button type="button" class="turnstile-close" aria-label="Close">×</button><div class="eyebrow">ROW.GG / SECURITY CHECK</div><h2 id="turnstile-title"></h2><p class="turnstile-description"></p><div class="turnstile-widget"></div><div class="turnstile-message" aria-live="polite">Complete the security check to continue.</div></section>';
+  document.body.appendChild(overlay);
+  overlay.querySelector("#turnstile-title").textContent=title||"Verify it's you.";
+  overlay.querySelector(".turnstile-description").textContent=description||"Complete this quick security check to continue.";
+  let settled=false,widgetId=null;
+  const finish=token=>{if(settled)return;settled=true;if(widgetId!==null&&window.turnstile){try{window.turnstile.remove(widgetId)}catch{}}overlay.remove();resolve(token||null)};
+  overlay.querySelector(".turnstile-close").onclick=()=>finish(null);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null)});
+  const render=()=>{
+   if(settled)return;
+   if(!window.turnstile){overlay.querySelector(".turnstile-message").textContent="CAPTCHA is temporarily unavailable. Refresh and try again.";return}
+   widgetId=window.turnstile.render(overlay.querySelector(".turnstile-widget"),{
+    sitekey:TURNSTILE_SITE_KEY,
+    action,
+    callback:token=>finish(token),
+    "expired-callback":()=>{overlay.querySelector(".turnstile-message").textContent="Challenge expired. Please complete it again.";},
+    "error-callback":()=>{overlay.querySelector(".turnstile-message").textContent="Could not load the security check. Please try again.";}
+   });
+  };
+  if(window.turnstile){render();return}
+  let script=document.querySelector('script[data-rowgg-turnstile]');
+  if(!script){script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;script.dataset.rowggTurnstile="true";document.head.appendChild(script)}
+  script.addEventListener("load",render,{once:true});
+  script.addEventListener("error",()=>{overlay.querySelector(".turnstile-message").textContent="CAPTCHA could not load. Please refresh and try again."},{once:true});
+ });
+}
+
+async function showRobloxConnectModal(){
  if(!sb||!user){toast("Please log in first.");return}
+ let captchaToken=await requestTurnstileToken("roblox_link","Connect your Roblox account","Complete the security check before continuing to Roblox verification.");
+ if(!captchaToken)return;
  const overlay=document.createElement("div");
  overlay.className="roblox-connect-overlay";
  overlay.innerHTML=`<section class="roblox-connect-dialog" role="dialog" aria-modal="true" aria-labelledby="roblox-connect-title">
@@ -710,8 +746,8 @@ function showRobloxConnectModal(){
   const username=form.querySelector("input").value.trim().replace(/^@/,"");
   if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){message.textContent="Enter a valid Roblox username.";return}
   button.disabled=true;button.textContent="Looking up account…";message.textContent="";
-  const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username}});
-  if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";button.disabled=false;button.textContent="Continue";return}
+  const {data,error}=await sb.functions.invoke("roblox-profile-verify",{body:{action:"start",username,captcha_token:captchaToken}});
+  if(error||!data?.success){message.textContent=data?.error||error?.message||"Could not start verification.";if((data?.error||"").toLowerCase().includes("captcha")){captchaToken=await requestTurnstileToken("roblox_link","Verify again","Please complete a fresh security check.");}button.disabled=false;button.textContent="Continue";return}
   overlay.querySelector(".roblox-connect-dialog").innerHTML=`<button type="button" class="roblox-connect-close" aria-label="Close">×</button>
    <div class="roblox-verify-profile">
     <img class="roblox-verify-avatar" src="${esc(data.avatar_url||"")}" alt="${esc(data.username)} Roblox profile picture" ${data.avatar_url?"":"hidden"}>
@@ -822,14 +858,15 @@ function settingsPage(){
   if(linked){showRobloxDisconnectModal();return}
   showRobloxConnectModal();
  };
- document.querySelector("#edit-discord").onclick=()=>{
+ document.querySelector("#edit-discord").onclick=async()=>{
   if(discordLinked){showDiscordDisconnectModal();return}
   const button=document.querySelector("#edit-discord");
   button.disabled=true;button.textContent="Connecting…";
-  sb.functions.invoke("discord-oauth",{body:{action:"start"}}).then(result=>{
-   if(result.error||!result.data?.authorization_url){toast(result.data?.error||result.error?.message||"Could not start Discord authorization.");button.disabled=false;button.textContent="Connect";return}
-   location.assign(result.data.authorization_url);
-  });
+  const captchaToken=await requestTurnstileToken("discord_link","Connect your Discord account","Complete the security check before opening Discord authorization.");
+  if(!captchaToken){button.disabled=false;button.textContent="Connect";return}
+  const result=await sb.functions.invoke("discord-oauth",{body:{action:"start",captcha_token:captchaToken}});
+  if(result.error||!result.data?.authorization_url){toast(result.data?.error||result.error?.message||"Could not start Discord authorization.");button.disabled=false;button.textContent="Connect";return}
+  location.assign(result.data.authorization_url);
  };
 }
 async function handleRobloxReturn(){
