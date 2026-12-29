@@ -5,7 +5,8 @@ const panelSections = [
   ["products","Product Management","Add, edit and manage products."],
   ["roles","Role Management","Manage staff roles and permissions."],
   ["logs","Activity Logs","View staff actions and management history."],
-  ["commands","Commands","Rain, Giveaway and Announce."]
+  ["commands","Commands","Rain, Giveaway and Announce."],
+  ["ai","ROW AI","Configure AI providers, models and usage limits."]
 ];
 const panelIcons = {
  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>',
@@ -13,7 +14,8 @@ const panelIcons = {
  products:'<path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/>',
  roles:'<path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/>',
  logs:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
- commands:'<path d="m4 7 6 5-6 5m9 1h7"/>'
+ commands:'<path d="m4 7 6 5-6 5m9 1h7"/>',
+ ai:'<path d="M12 3a7 7 0 0 0-7 7v2a3 3 0 0 0 3 3h1v-5H7a5 5 0 0 1 10 0h-2v5h1a3 3 0 0 0 3-3v-2a7 7 0 0 0-7-7Z"/><path d="M9 20h6"/>'
 };
 function panelRole(user){
  const role=String(user?.app_metadata?.rowgg_role||"").toLowerCase();
@@ -111,7 +113,26 @@ function panelPage(role,slug){
  if(slug==="products")return panelProductsPage(role);
  if(slug==="roles")return panelRolesPage(role);
  if(slug==="logs")return panelLogsPage(role);
+
+function panelAIPage(role){
+ return '<section class="cp-shell" id="cp-ai"><a class="cp-back" href="/command-panel">← Command Panel</a>'+
+ '<div class="cp-heading"><div><h1>ROW AI Settings</h1><p>Choose the AI provider, model and member usage limit.</p></div><span class="cp-role">'+role+'</span></div>'+
+ '<div class="cp-command-notice"><strong>Provider controls</strong><span>API keys stay in Supabase Edge Function secrets. This panel never displays or stores provider keys.</span></div>'+
+ '<div class="cp-ai-settings">'+
+ '<label class="cp-ai-field">AI Provider<select id="cp-ai-provider"><option value="gemini">Google Gemini</option><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option></select></label>'+
+ '<label class="cp-ai-field">Model ID<input id="cp-ai-model" maxlength="100" value="gemini-2.5-flash" placeholder="Provider model ID"></label>'+
+ '<label class="cp-ai-field">Daily messages per user (0 = unlimited)<input id="cp-ai-limit" type="number" min="0" max="100" step="1" value="0"></label>'+
+ '<label class="cp-ai-toggle"><input id="cp-ai-enabled" type="checkbox"> Enable ROW AI for signed-in members</label>'+
+ '</div>'+
+ '<div class="eyebrow">API KEY STATUS</div><div class="cp-ai-key-status" id="cp-ai-key-status"><span class="row-ai-key-chip">Checking provider secrets…</span></div>'+
+ '<div class="row-ai-admin-actions"><button class="primary" type="button" id="cp-ai-save">Save settings</button><button type="button" id="cp-ai-test">Test selected provider</button></div>'+
+ '<div class="row-ai-admin-status" id="cp-ai-status" role="status" aria-live="polite">Loading settings…</div>'+
+ '<div class="cp-ai-note"><strong>Provider API keys:</strong> Add the selected provider key as a Supabase Edge Function secret named <code>GEMINI_API_KEY</code>, <code>DEEPSEEK_API_KEY</code> or <code>OPENAI_API_KEY</code>. Never paste keys into this page or the website source. ROW AI will not switch to a paid provider automatically.</div>'+
+ '<p class="cp-users-note">Only Owners and Administrators can change these settings. Every successful settings change is recorded in the existing ROW.GG admin audit log. API usage is limited per signed-in member.</p></section>';
+}
+
  if(slug==="commands")return panelCommandsPage(role);
+ if(slug==="ai")return panelAIPage(role);
  if(section)return '<section class="cp-shell"><a class="cp-back" href="/command-panel">← Command Panel</a><div class="cp-heading"><div><h1>'+section[1]+'</h1><p>'+section[2]+'</p></div><span class="cp-role">'+role+'</span></div><div class="cp-placeholder">This section is ready for its features to be designed.</div></section>';
  return '<section class="cp-shell"><div class="cp-heading"><div><div class="cp-brand">ROW.GG</div><h1>Command Panel</h1><p>ROW.GG management dashboard</p></div><span class="cp-role">'+role+'</span></div><div class="cp-grid">'+panelSections.map(([key,title,desc])=>'<a class="cp-card" href="/command-panel/'+key+'"><span class="cp-icon">'+panelIcon(key)+'</span><span class="cp-copy"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="cp-arrow">›</span></a>').join('')+'</div></section>';
 }
