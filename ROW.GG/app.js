@@ -12,6 +12,7 @@ const sb = window.supabase && C.key && !C.key.includes("PASTE_")
   : null;
 const app=document.querySelector("#app"),nav=document.querySelector("#auth-nav"),toastEl=document.querySelector("#toast");
 let user=null,profile=null,channel=null,chatStarted=false,productRatings={},revealObserver=null,currentCatalogBase="/products",rcBalance=null,passwordRecoveryMode=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+window.ROW_APP={sb,getUser:()=>user};
 
 // Product images are independent. Add files under /images and set these paths per product:
 // cardImage = image on /products, logoImage = small APPLICATION icon, detailImage = product detail-page image.
@@ -1081,6 +1082,7 @@ async function render() {
     if(role && slug==="roles") await initPanelRoles();
     if(role && slug==="logs") await initPanelLogs();
     if(role && slug==="commands") await initPanelCommands();
+    if(role && slug==="ai") window.initRowAIAdmin?.();
   } else if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
