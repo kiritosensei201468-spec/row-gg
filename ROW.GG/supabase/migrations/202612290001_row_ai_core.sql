@@ -66,14 +66,15 @@ grant all on public.row_ai_usage to service_role;
 create or replace function public.row_ai_touch_conversation()
 returns trigger
 language plpgsql
-as $$
+set search_path = ''
+as $
 begin
   update public.row_ai_conversations
   set updated_at = now()
   where id = new.conversation_id and user_id = new.user_id;
   return new;
 end;
-$$;
+$;
 
 revoke all on function public.row_ai_touch_conversation() from public, anon, authenticated;
 grant execute on function public.row_ai_touch_conversation() to service_role;
