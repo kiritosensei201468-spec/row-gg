@@ -3,7 +3,7 @@ create table if not exists public.row_ai_settings (
   enabled boolean not null default false,
   provider text not null default 'gemini' check (provider in ('openai','gemini','deepseek')),
   model text not null default 'gemini-2.5-flash',
-  daily_message_limit integer not null default 25 check (daily_message_limit between 1 and 100),
+  daily_message_limit integer not null default 0 check (daily_message_limit between 0 and 100),
   updated_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now()
 );
