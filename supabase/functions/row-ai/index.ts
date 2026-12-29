@@ -116,7 +116,7 @@ Deno.serve(async (req: Request) => {
     const dailyLimit = Number(body.daily_message_limit);
     if (!["openai", "gemini", "deepseek"].includes(provider)) return json(400, { error: "Choose OpenAI, Gemini or DeepSeek." });
     if (!/^[A-Za-z0-9._:-]{2,100}$/.test(model)) return json(400, { error: "Enter a valid model ID (2–100 letters, numbers, dots, underscores, colons or hyphens)." });
-    if (!Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 100) return json(400, { error: "Daily message limit must be between 1 and 100." });
+    if (!Number.isInteger(dailyLimit) || dailyLimit < 0 || dailyLimit > 100) return json(400, { error: "Daily message limit must be 0 (unlimited) or between 1 and 100." });
     if (enabled && !providerKey(provider)) return json(400, { error: "The selected provider API key is not configured in Supabase Edge Function secrets yet." });
 
     const { data: updated, error } = await db.from("row_ai_settings").update({
@@ -164,7 +164,7 @@ Deno.serve(async (req: Request) => {
     const { count, error: usageError } = await db.from("row_ai_usage")
       .select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since);
     if (usageError) return json(500, { error: "Could not check your ROW AI usage." });
-    if ((count || 0) >= settings.daily_message_limit) {
+    if (settings.daily_message_limit > 0 && (count || 0) >= settings.daily_message_limit) {
       return json(429, { error: "You've reached your ROW AI daily message limit. Please try again later." });
     }
 
