@@ -144,10 +144,10 @@ header{background:#050505eF;border-bottom-color:#ffffff18}
 .gradient{background:linear-gradient(100deg,#fff,#999);color:transparent;background-clip:text}
 .btn{background:linear-gradient(110deg,#f4f4f4,#aaa);color:#080808}
 .ghost{background:#171717;color:#fff;border:1px solid #ffffff25}
-.showcase{background:linear-gradient(145deg,#191919,#0b0b0b);border-color:#ffffff22}
-.row{background:#171717;animation-name:glowMono}
-@keyframes glowMono{50%{border-color:#ffffff55;background:#202020}}
-.appicon,.art{background:linear-gradient(135deg,#555,#171717)}
+.showcase{background:linear-gradient(145deg,#261b3b,#100d1a);border-color:#a58aff55;box-shadow:0 30px 90px #0009,0 0 48px #8062ef22}
+ .row{background:linear-gradient(110deg,#29203f,#171323);border-color:#a58aff20;animation-name:glowPurple}
+@keyframes glowPurple{50%{border-color:#a58aff88;background:#302447}}
+.appicon,.art{background:linear-gradient(135deg,#8b68df,#39265f)}
 .card{background:linear-gradient(145deg,#171717,#0d0d0d)}
 .card:hover{border-color:#ffffff66}
 .cardfoot{color:#ddd}
