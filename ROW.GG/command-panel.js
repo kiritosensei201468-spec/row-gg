@@ -121,7 +121,7 @@ function panelAIPage(role){
  '<div class="cp-ai-settings">'+
  '<label class="cp-ai-field">AI Provider<select id="cp-ai-provider"><option value="gemini">Google Gemini</option><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option></select></label>'+
  '<label class="cp-ai-field">Model ID<input id="cp-ai-model" maxlength="100" value="gemini-2.5-flash" placeholder="Provider model ID"></label>'+
- '<label class="cp-ai-field">Daily messages per user<input id="cp-ai-limit" type="number" min="1" max="100" step="1" value="25"></label>'+
+ '<label class="cp-ai-field">Daily messages per user (0 = unlimited)<input id="cp-ai-limit" type="number" min="0" max="100" step="1" value="0"></label>'+
  '<label class="cp-ai-toggle"><input id="cp-ai-enabled" type="checkbox"> Enable ROW AI for signed-in members</label>'+
  '</div>'+
  '<div class="eyebrow">API KEY STATUS</div><div class="cp-ai-key-status" id="cp-ai-key-status"><span class="row-ai-key-chip">Checking provider secrets…</span></div>'+
