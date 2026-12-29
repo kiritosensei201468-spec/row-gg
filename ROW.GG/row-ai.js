@@ -38,8 +38,7 @@
     panel.hidden = true;
     panel.setAttribute("aria-label", "ROW AI assistant");
     panel.innerHTML = [
-      '<header class="row-ai-head"><div class="row-ai-brand"><span class="row-ai-mark" aria-hidden="true">✦</span><div><strong>ROW AI</strong><small>ROW.GG Assistant</small></div></div>',
-      '<div class="row-ai-head-actions"><button type="button" id="row-ai-new" title="New conversation" aria-label="New conversation">＋</button><button type="button" id="row-ai-close" aria-label="Close ROW AI">×</button></div></header>',
+      '<header class="row-ai-head"><div class="row-ai-brand"><span class="row-ai-mark" aria-hidden="true">✦</span><div><strong>ROW AI</strong><small>ROW.GG Assistant</small></div></div></header>',
       '<div class="row-ai-welcome" id="row-ai-welcome"><span class="row-ai-welcome-icon">✦</span><strong>How can I help?</strong><p>Ask me about ROW.GG, quests, products or your account.</p><div class="row-ai-suggestions"><button type="button" data-prompt="How do ROW.GG quests work?">Quest help</button><button type="button" data-prompt="How do I connect Roblox?">Connect Roblox</button><button type="button" data-prompt="Where can I find ROCLIPS?">Find ROCLIPS</button></div></div>',
       '<div class="row-ai-messages" id="row-ai-messages" aria-live="polite" aria-relevant="additions text"></div>',
       '<form class="row-ai-form" id="row-ai-form"><textarea id="row-ai-input" rows="1" maxlength="1200" placeholder="Message ROW AI... (Shift+Enter for a new line)" aria-label="Message ROW AI" required></textarea><button type="submit" id="row-ai-send" aria-label="Send message" title="Send message">↑</button></form>',
@@ -82,14 +81,10 @@
       if (open) input.focus();
     };
     launcher.addEventListener("click", () => setOpen(panel.hidden));
-    panel.querySelector("#row-ai-close").addEventListener("click", () => setOpen(false));
-    panel.querySelector("#row-ai-new").addEventListener("click", () => {
-      currentConversation = null;
-      messages.replaceChildren();
-      welcome.hidden = false;
-      input.value = "";
-      resizeInput();
-      input.focus();
+    document.addEventListener("pointerdown", event => {
+      if (!panel.hidden && !panel.contains(event.target) && !launcher.contains(event.target)) {
+        setOpen(false);
+      }
     });
     panel.querySelectorAll("[data-prompt]").forEach(button => {
       button.addEventListener("click", () => {
