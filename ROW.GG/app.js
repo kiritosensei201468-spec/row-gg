@@ -259,6 +259,7 @@ function navRender(){
  if(usernameEl)usernameEl.textContent=user?(robloxName?`@${robloxName}`:`@${rowggName}`):"Sign in to your account";
  const logout=document.querySelector("#site-menu-logout");
  if(logout)logout.hidden=!user;
+ window.dispatchEvent(new Event("rowgg:auth-change"));
 }
 async function refresh(){
  if(sb){const {data:{session}}=await sb.auth.getSession();user=session?.user||null;await loadProfile()}
