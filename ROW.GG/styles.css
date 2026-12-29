@@ -1500,3 +1500,9 @@ header>nav{flex:1;justify-content:flex-end}
 @media(prefers-reduced-motion:reduce){
  #app .card,#app .feature-card,#app .roclips-quest-card,#app .minigame-card,#app .offer-provider-card{transition:none!important;translate:none!important}
 }
+
+/* Restore the previous neutral colors for the homepage product showcase only. */
+.showcase{background:linear-gradient(145deg,#191919,#0b0b0b);border-color:#ffffff22}
+.showcase .row{background:#171717;animation-name:glowMono}
+.showcase .row .appicon{background:linear-gradient(135deg,#555,#171717)}
+@keyframes glowMono{50%{border-color:#ffffff55;background:#202020}}
