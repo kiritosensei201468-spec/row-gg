@@ -30,7 +30,7 @@
     launcher.type = "button";
     launcher.className = "row-ai-launcher";
     launcher.setAttribute("aria-label", "Open ROW AI");
-    launcher.innerHTML = '<span class="row-ai-launcher-mark">✦</span><span>ROW AI</span>';
+    launcher.innerHTML = '<span class="row-ai-launcher-mark" aria-hidden="true">✦</span>';
 
     const panel = document.createElement("section");
     panel.id = "row-ai-chat";
@@ -38,12 +38,12 @@
     panel.hidden = true;
     panel.setAttribute("aria-label", "ROW AI assistant");
     panel.innerHTML = [
-      '<header class="row-ai-head"><div class="row-ai-brand"><span class="row-ai-mark">✦</span><div><strong>ROW AI</strong><small>ROW.GG Assistant</small></div></div>',
-      '<div class="row-ai-head-actions"><button type="button" id="row-ai-new" title="New conversation">＋</button><button type="button" id="row-ai-close" aria-label="Close ROW AI">×</button></div></header>',
+      '<header class="row-ai-head"><div class="row-ai-brand"><span class="row-ai-mark" aria-hidden="true">✦</span><div><strong>ROW AI</strong><small>ROW.GG Assistant</small></div></div>',
+      '<div class="row-ai-head-actions"><button type="button" id="row-ai-new" title="New conversation" aria-label="New conversation">＋</button><button type="button" id="row-ai-close" aria-label="Close ROW AI">×</button></div></header>',
       '<div class="row-ai-welcome" id="row-ai-welcome"><span class="row-ai-welcome-icon">✦</span><strong>How can I help?</strong><p>Ask me about ROW.GG, quests, products or your account.</p><div class="row-ai-suggestions"><button type="button" data-prompt="How do ROW.GG quests work?">Quest help</button><button type="button" data-prompt="How do I connect Roblox?">Connect Roblox</button><button type="button" data-prompt="Where can I find ROCLIPS?">Find ROCLIPS</button></div></div>',
-      '<div class="row-ai-messages" id="row-ai-messages" aria-live="polite"></div>',
-      '<form class="row-ai-form" id="row-ai-form"><textarea id="row-ai-input" rows="1" maxlength="1200" placeholder="Message ROW AI..." aria-label="Message ROW AI" required></textarea><button type="submit" id="row-ai-send" aria-label="Send message">↑</button></form>',
-      '<footer class="row-ai-foot">AI can make mistakes. Never share passwords or verification codes.</footer>'
+      '<div class="row-ai-messages" id="row-ai-messages" aria-live="polite" aria-relevant="additions text"></div>',
+      '<form class="row-ai-form" id="row-ai-form"><textarea id="row-ai-input" rows="1" maxlength="1200" placeholder="Message ROW AI... (Shift+Enter for a new line)" aria-label="Message ROW AI" required></textarea><button type="submit" id="row-ai-send" aria-label="Send message" title="Send message">↑</button></form>',
+      '<footer class="row-ai-foot">Enter to send · Shift+Enter for a new line · AI can make mistakes.</footer>'
     ].join("");
     document.body.append(launcher, panel);
 
@@ -52,6 +52,14 @@
     const form = panel.querySelector("#row-ai-form");
     const send = panel.querySelector("#row-ai-send");
     const welcome = panel.querySelector("#row-ai-welcome");
+
+    const scrollToLatest = () => { messages.scrollTop = messages.scrollHeight; };
+    const resizeInput = () => {
+      input.style.height = "auto";
+      const maxHeight = 132;
+      input.style.height = Math.min(input.scrollHeight, maxHeight) + "px";
+      input.classList.toggle("has-overflow", input.scrollHeight > maxHeight);
+    };
 
     const addMessage = (role, content) => {
       welcome.hidden = true;
@@ -64,7 +72,7 @@
       bubble.textContent = escapeText(content);
       item.append(label, bubble);
       messages.append(item);
-      messages.scrollTop = messages.scrollHeight;
+      scrollToLatest();
       return item;
     };
 
@@ -80,13 +88,23 @@
       messages.replaceChildren();
       welcome.hidden = false;
       input.value = "";
+      resizeInput();
       input.focus();
     });
     panel.querySelectorAll("[data-prompt]").forEach(button => {
       button.addEventListener("click", () => {
         input.value = button.dataset.prompt || "";
+        resizeInput();
         input.focus();
       });
+    });
+
+    input.addEventListener("input", resizeInput);
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
     });
 
     form.addEventListener("submit", async event => {
@@ -103,6 +121,7 @@
       input.disabled = true;
       addMessage("user", message);
       input.value = "";
+      resizeInput();
       const pending = addMessage("assistant", "Thinking…");
       pending.classList.add("is-pending");
       try {
@@ -123,7 +142,7 @@
         send.disabled = false;
         input.disabled = false;
         input.focus();
-        messages.scrollTop = messages.scrollHeight;
+        scrollToLatest();
       }
     });
 
@@ -176,7 +195,7 @@
         enabled.checked = result.settings.enabled;
         limit.value = result.settings.daily_message_limit;
         renderKeys(result.key_configured);
-        showStatus("Settings loaded.", "success");
+        showStatus(result.settings.enabled ? "Settings loaded · ROW AI is online." : "Settings loaded · ROW AI is currently disabled.", result.settings.enabled ? "success" : "error");
       } catch (error) {
         showStatus(error.message, "error");
       }
