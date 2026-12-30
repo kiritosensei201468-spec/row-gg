@@ -396,7 +396,15 @@ async function detail(slug,base="/products",items=products){
  const robloxLinked=Boolean(profile?.roblox_user_id&&profile?.roblox_username);
  const downloadIsPublic=PUBLIC_DOWNLOAD_BYPASS.has(p.slug);
  const downloadAction=(robloxLinked||downloadIsPublic)
-  ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Download</a>`
+  ? `<div class="row-download-panel">
+      <div class="row-download-actions">
+        <button class="btn" type="button" disabled title="Download setup is coming soon">Download</button>
+        <button class="btn ghost" type="button" disabled title="Quest link will be added later">Quest Link · Coming soon</button>
+        <button class="btn ghost" type="button" disabled title="YouTube link will be added later">YouTube · Coming soon</button>
+      </div>
+      <button class="btn row-claim-button" type="button" disabled>Claim · Coming soon</button>
+      <p class="muted">Download links and quest verification are not configured yet.</p>
+    </div>`
   : `<div class="download-locked"><b>Download locked</b><p>Link your Roblox account to unlock application downloads.</p><a class="btn ghost" href="/account/settings">Link Roblox account</a></div>`;
  app.innerHTML=`<section class="detail"><div class="detailart reveal">
   <div class="detail-logo-box"><span class="logo-monogram">${esc(p.name.slice(0,2).toUpperCase())}</span><img src="${esc(p.detailImage)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='${esc(p.image)}'"></div>
