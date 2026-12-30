@@ -1042,6 +1042,10 @@ async function renderPublicAnnouncement(){
  copy.append(title,message);banner.append(copy,close);app.prepend(banner);
 }
 
+function downloadsPage(){
+ return `<section class="catalog downloads-page"><div class="eyebrow"><span class="pulse-dot"></span> ROW.GG / DOWNLOAD CENTER</div><h1>Your downloads,<br><span class="gradient">all in one place.</span></h1><p class="downloads-lead">The ROW.GG download flow is being prepared. Product-specific access and verified quest completion will be enabled after the quest provider is connected.</p><div class="downloads-panel"><div class="downloads-panel-icon">◈</div><div><span class="eyebrow">QUEST LINK</span><h2>Coming soon</h2><p>Quest verification is not active yet. No visit, click or YouTube action will count as a completed quest.</p><span class="downloads-status">NOT CONFIGURED</span></div></div><div class="downloads-panel downloads-panel-muted"><div class="downloads-panel-icon">↓</div><div><span class="eyebrow">SECURE CLAIM</span><h2>Downloads are not unlocked yet</h2><p>Claim buttons will become available only after ROW.GG can verify a completed quest on the server.</p></div></div><a class="btn ghost" href="/products">Back to Products</a></section>`;
+}
+
 async function render() {
   const p = location.pathname.replace(/\/+$/, "") || "/";
   const lower = p.toLowerCase();
@@ -1052,6 +1056,7 @@ async function render() {
     lower === "/command-panel" || lower.startsWith("/command-panel/") ||
     rootCatalog ||
     robloxCatalog ||
+    lower === "/downloads" ||
     lower === "/free-fire/products" ||
     lower === "/minigames" ||
     lower.startsWith("/minigames/") ||
@@ -1084,6 +1089,8 @@ async function render() {
     if(role && slug==="logs") await initPanelLogs();
     if(role && slug==="commands") await initPanelCommands();
     if(role && slug==="ai") window.initRowAIAdmin?.();
+  } else if (lower === "/downloads") {
+    app.innerHTML = downloadsPage();
   } else if (p === "/") {
     app.innerHTML = home();
   } else if (lower === "/products") {
