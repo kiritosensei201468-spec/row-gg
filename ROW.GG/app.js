@@ -86,7 +86,7 @@ function getLoginDestination() {
     if (destination.origin !== location.origin) return "/products";
 
     const path = destination.pathname.replace(/\/+$/, "") || "/";
-    const allowed = /^(?:\/command-panel(?:\/(?:users|quests|products|roles|logs|commands))?|\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/quests(?:\/(?:shop|roclips))?|\/minigames(?:\/(?:quests|shop))?|\/faq|\/terms|\/privacy|\/purchase\/vip)$/i.test(path);
+    const allowed = /^(?:\/command-panel(?:\/(?:users|quests|products|roles|logs|commands))?|\/products(?:\/[a-z0-9-]+)?|\/roblox\/products(?:\/[a-z0-9-]+)?|\/free-fire\/products|\/quests(?:\/(?:shop|roclips))?|\/minigames(?:\/(?:quests|shop))?|\/faq|\/terms|\/privacy|\/purchase\/vip|\/downloads)$/i.test(path);
     return allowed ? path + destination.search + destination.hash : "/products";
   } catch {
     return "/products";
