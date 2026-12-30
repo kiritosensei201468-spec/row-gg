@@ -1506,3 +1506,7 @@ header>nav{flex:1;justify-content:flex-end}
 .showcase .row{background:#171717;animation-name:glowMono}
 .showcase .row .appicon{background:linear-gradient(135deg,#555,#171717)}
 @keyframes glowMono{50%{border-color:#ffffff55;background:#202020}}
+
+
+/* ROW.GG download gate — placeholder controls until links and verification are configured. */
+.row-download-panel{display:grid;gap:12px;margin-top:18px;max-width:520px}.row-download-actions{display:flex;flex-wrap:wrap;gap:10px}.row-download-panel button:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.7)}.row-claim-button{justify-self:start;min-width:150px}.row-download-panel .muted{margin:0;font-size:.86rem}
